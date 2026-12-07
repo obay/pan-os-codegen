@@ -630,8 +630,7 @@ spec:
     - xpath:
       - to-interface
     validators: []
-    spec:
-      default: any
+    spec: {}
     description: Egress interface from route lookup
     required: false
   - name: uuid
