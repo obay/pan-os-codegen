@@ -183,8 +183,7 @@ spec:
             - xpath:
               - certificate-profile
             validators: []
-            spec:
-              default: None
+            spec: {}
             description: Profile for authenticating client certificates
             required: false
           - name: description
@@ -444,8 +443,7 @@ spec:
             - xpath:
               - certificate-profile
             validators: []
-            spec:
-              default: None
+            spec: {}
             description: Profile for authenticating client certificates
             required: false
           - name: description
@@ -696,8 +694,7 @@ spec:
             - xpath:
               - certificate-profile
             validators: []
-            spec:
-              default: None
+            spec: {}
             description: Profile for authenticating client certificates
             required: false
           - name: description
@@ -948,8 +945,7 @@ spec:
             - xpath:
               - certificate-profile
             validators: []
-            spec:
-              default: None
+            spec: {}
             description: Profile for authenticating client certificates
             required: false
           - name: description
@@ -1292,8 +1288,7 @@ spec:
             - xpath:
               - certificate-profile
             validators: []
-            spec:
-              default: None
+            spec: {}
             description: Profile for authenticating client certificates
             required: false
           - name: description

@@ -271,7 +271,6 @@ spec:
         - nat64
         - nptv6
     spec:
-      default: ipv4
       values:
       - value: ipv4
       - value: nat64
