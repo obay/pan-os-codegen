@@ -1,0 +1,300 @@
+name: User-ID Redistribution Agent
+terraform_provider_config:
+  description: User-ID Redistribution Agent
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: redistribution_agent
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - device
+  - redistributionagent
+panos_xpath:
+  path:
+  - redistribution-agent
+  vars: []
+locations:
+- name: template-vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The vsys.
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys cannot be "shared".
+      type: entry
+  description: Located in a specific template, device and vsys.
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack-vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: The template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The vsys.
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys cannot be "shared".
+      type: entry
+  description: Located in a specific template, device and vsys.
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: ngfw_device
+      description: The NGFW device name
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The Virtual System name
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys name cannot be "shared". Use the "shared" location instead
+      type: entry
+  description: Located in a specific Virtual System
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: disabled
+    type: bool
+    profiles:
+    - xpath:
+      - disabled
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: ip-user-mappings
+    type: bool
+    profiles:
+    - xpath:
+      - ip-user-mappings
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: ip-tags
+    type: bool
+    profiles:
+    - xpath:
+      - ip-tags
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: user-tags
+    type: bool
+    profiles:
+    - xpath:
+      - user-tags
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: hip
+    type: bool
+    profiles:
+    - xpath:
+      - hip
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: quarantine-list
+    type: bool
+    profiles:
+    - xpath:
+      - quarantine-list
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  variants:
+  - name: serial-number
+    type: string
+    profiles:
+    - xpath:
+      - serial-number
+    validators: []
+    spec: {}
+    description: 'panorama or panorama2 or log collector serial number.'
+    required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
+    variant_group_id: 0
+  - name: host-port
+    type: object
+    profiles:
+    - xpath:
+      - host-port
+    validators: []
+    spec:
+      params:
+      - name: host
+        type: string
+        profiles:
+        - xpath:
+          - host
+        validators: []
+        spec: {}
+        description: 'IP address or hostname for redistribution agent.'
+        required: false
+      - name: ldap-proxy
+        type: bool
+        profiles:
+        - xpath:
+          - ldap-proxy
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: port
+        type: int64
+        profiles:
+        - xpath:
+          - port
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 65535
+        spec: {}
+        description: 'redistribution agent listening port'
+        required: false
+      - name: collectorname
+        type: string
+        profiles:
+        - xpath:
+          - collectorname
+        validators:
+        - type: length
+          spec:
+            min: 3
+            max: 255
+        spec: {}
+        description: 'collector name on peer panos'
+        required: false
+      - name: secret
+        type: string
+        profiles:
+        - xpath:
+          - secret
+        validators:
+        - type: length
+          spec:
+            max: 255
+        spec: {}
+        description: 'collector pre-shared key on peer panos'
+        required: false
+        hashing:
+          type: solo
+      variants: []
+    description: ''
+    required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
+    variant_group_id: 0
