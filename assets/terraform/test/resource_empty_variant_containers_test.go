@@ -39,9 +39,9 @@ func TestAccEmptyVariantContainers_Import(t *testing.T) {
 
 	createObjects := func() {
 		set(device+"/network/profiles/zone-protection-profile",
-			fmt.Sprintf(`<entry name="%s"><net-inspection><rule/></net-inspection></entry>`, prefix))
+			fmt.Sprintf(`<entry name="%s"><asymmetric-path>global</asymmetric-path><strip-mptcp-option>global</strip-mptcp-option><tcp-reject-non-syn>global</tcp-reject-non-syn><net-inspection><rule/></net-inspection></entry>`, prefix))
 		set(device+"/network/interface/ethernet",
-			`<entry name="ethernet1/5"><layer3><sdwan-link-settings><upstream-nat><enable>no</enable><static-ip/></upstream-nat><enable>no</enable></sdwan-link-settings></layer3></entry>`)
+			`<entry name="ethernet1/5"><link-speed>auto</link-speed><link-duplex>auto</link-duplex><link-state>auto</link-state><layer3><sdwan-link-settings><upstream-nat><enable>no</enable><static-ip/></upstream-nat><enable>no</enable></sdwan-link-settings></layer3></entry>`)
 		set(device+"/network/interface/ethernet/entry[@name='ethernet1/5']/layer3/units",
 			`<entry name="ethernet1/5.10"><tag>10</tag><sdwan-link-settings><upstream-nat><enable>no</enable></upstream-nat><enable>no</enable></sdwan-link-settings></entry>`)
 	}
@@ -54,7 +54,15 @@ func TestAccEmptyVariantContainers_Import(t *testing.T) {
 		},
 	}
 	id := func(extra map[string]any) string {
-		state := map[string]any{"location": location}
+		loc := map[string]any{}
+		for k, v := range location["template"].(map[string]any) {
+			loc[k] = v
+		}
+		if _, isInterface := extra["vsys"]; isInterface {
+			loc["vsys"] = extra["vsys"]
+			delete(extra, "vsys")
+		}
+		state := map[string]any{"location": map[string]any{"template": loc}}
 		for k, v := range extra {
 			state[k] = v
 		}
@@ -83,8 +91,8 @@ func TestAccEmptyVariantContainers_Import(t *testing.T) {
 				ConfigVariables: variables,
 			},
 			importStep("panos_zone_protection_profile.zp", map[string]any{"name": prefix}, createObjects),
-			importStep("panos_ethernet_interface.eth", map[string]any{"name": "ethernet1/5"}, nil),
-			importStep("panos_ethernet_layer3_subinterface.sub", map[string]any{"parent": "ethernet1/5", "name": "ethernet1/5.10"}, nil),
+			importStep("panos_ethernet_interface.eth", map[string]any{"name": "ethernet1/5", "vsys": ""}, nil),
+			importStep("panos_ethernet_layer3_subinterface.sub", map[string]any{"parent": "ethernet1/5", "name": "ethernet1/5.10", "vsys": ""}, nil),
 			{
 				Config:             emptyVariantContainersTmpl,
 				ConfigVariables:    variables,
@@ -116,12 +124,19 @@ resource "panos_zone_protection_profile" "zp" {
   location = { template = { name = panos_template.tmpl.name } }
   name     = var.prefix
 
-  net_inspection = {}
+  asymmetric_path    = "global"
+  strip_mptcp_option = "global"
+  tcp_reject_non_syn = "global"
+  net_inspection     = {}
 }
 
 resource "panos_ethernet_interface" "eth" {
   location = { template = { name = panos_template.tmpl.name, vsys = "" } }
   name     = "ethernet1/5"
+
+  link_speed  = "auto"
+  link_duplex = "auto"
+  link_state  = "auto"
 
   layer3 = {
     sdwan_link_settings = {
