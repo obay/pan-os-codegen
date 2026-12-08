@@ -370,8 +370,12 @@ func createSchemaAttributeForParameter(schemaTyp properties.SchemaType, manager 
 		}
 	}
 
+	// Spec defaults are deliberately not applied to the Terraform schema: the
+	// configuration must mirror the PAN-OS XML exactly, and PAN-OS omits
+	// elements that are left at their default. Applying the default would plan
+	// "+ attr = <default>" for every object created outside Terraform.
 	var defaultValue *defaultCtx
-	if schemaTyp == properties.SchemaResource && param.Default != "" {
+	if applySpecDefaults && schemaTyp == properties.SchemaResource && param.Default != "" {
 		defaultImport := fmt.Sprintf("github.com/hashicorp/terraform-plugin-framework/resource/schema/%sdefault", param.DefaultType())
 		manager.AddHashicorpImport(defaultImport, "")
 
@@ -461,6 +465,9 @@ func createSchemaAttributeForParameter(schemaTyp properties.SchemaType, manager 
 		Validators:  validators,
 	}
 }
+
+// applySpecDefaults controls whether spec defaults become Terraform schema defaults.
+const applySpecDefaults = false
 
 // createSchemaSpecForUuidModel creates a schema for uuid-type resources.
 func createSchemaSpecForUuidModel(resourceTyp properties.ResourceType, schemaTyp properties.SchemaType, spec *properties.Normalization, packageName string, structName string, manager *imports.Manager) []schemaCtx {

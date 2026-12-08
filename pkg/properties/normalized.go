@@ -383,10 +383,9 @@ func (o *SpecParam) FinalComputed() bool {
 		return *o.TerraformProviderConfig.Computed
 	}
 
-	if o.Default != "" {
-		return true
-	}
-
+	// Spec defaults are not applied (see schema.go), so a default alone no
+	// longer makes an attribute computed: an element absent from the XML stays
+	// null in state and in the configuration.
 	return false
 }
 
