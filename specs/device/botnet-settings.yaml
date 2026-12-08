@@ -1,0 +1,451 @@
+name: Botnet Settings
+terraform_provider_config:
+  description: Botnet Settings
+  skip_resource: false
+  skip_datasource: false
+  resource_type: config
+  resource_variants: []
+  suffix: botnet_settings
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+  xml_node: botnet
+go_sdk_config:
+  skip: false
+  package:
+  - device
+  - botnet
+panos_xpath:
+  path:
+  - botnet
+  vars: []
+locations:
+- name: shared
+  xpath:
+    path:
+    - config
+    - shared
+    vars: []
+  description: Panorama shared object
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+entries: []
+spec:
+  params:
+  - name: configuration
+    type: object
+    profiles:
+    - xpath:
+      - configuration
+    validators: []
+    spec:
+      params:
+      - name: http
+        type: object
+        profiles:
+        - xpath:
+          - http
+        validators: []
+        spec:
+          params:
+          - name: malware-sites
+            type: object
+            profiles:
+            - xpath:
+              - malware-sites
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: threshold
+                type: int64
+                profiles:
+                - xpath:
+                  - threshold
+                validators:
+                - type: length
+                  spec:
+                    min: 2
+                    max: 1000
+                spec: {}
+                description: 'repeat malware sites visit threshold'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: dynamic-dns
+            type: object
+            profiles:
+            - xpath:
+              - dynamic-dns
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: threshold
+                type: int64
+                profiles:
+                - xpath:
+                  - threshold
+                validators:
+                - type: length
+                  spec:
+                    min: 2
+                    max: 1000
+                spec: {}
+                description: 'repeat ddns sites visit threshold'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: ip-domains
+            type: object
+            profiles:
+            - xpath:
+              - ip-domains
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: threshold
+                type: int64
+                profiles:
+                - xpath:
+                  - threshold
+                validators:
+                - type: length
+                  spec:
+                    min: 2
+                    max: 1000
+                spec: {}
+                description: 'repeat ip domains visit threshold'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: recent-domains
+            type: object
+            profiles:
+            - xpath:
+              - recent-domains
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: threshold
+                type: int64
+                profiles:
+                - xpath:
+                  - threshold
+                validators:
+                - type: length
+                  spec:
+                    min: 2
+                    max: 1000
+                spec: {}
+                description: 'repeat recent created domains visit threshold'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: executables-from-unknown-sites
+            type: object
+            profiles:
+            - xpath:
+              - executables-from-unknown-sites
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: threshold
+                type: int64
+                profiles:
+                - xpath:
+                  - threshold
+                validators:
+                - type: length
+                  spec:
+                    min: 2
+                    max: 1000
+                spec: {}
+                description: 'repeat executables download from unknown sites threshold'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          variants: []
+        description: ''
+        required: false
+      - name: unknown-applications
+        type: object
+        profiles:
+        - xpath:
+          - unknown-applications
+        validators: []
+        spec:
+          params:
+          - name: unknown-tcp
+            type: object
+            profiles:
+            - xpath:
+              - unknown-tcp
+            validators: []
+            spec:
+              params:
+              - name: sessions-per-hour
+                type: int64
+                profiles:
+                - xpath:
+                  - sessions-per-hour
+                validators:
+                - type: length
+                  spec:
+                    min: 1
+                    max: 3600
+                spec: {}
+                description: 'sessions per hour'
+                required: false
+              - name: destinations-per-hour
+                type: int64
+                profiles:
+                - xpath:
+                  - destinations-per-hour
+                validators:
+                - type: length
+                  spec:
+                    min: 1
+                    max: 3600
+                spec: {}
+                description: 'destinations per hour'
+                required: false
+              - name: session-length
+                type: object
+                profiles:
+                - xpath:
+                  - session-length
+                validators: []
+                spec:
+                  params:
+                  - name: minimum-bytes
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - minimum-bytes
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 200
+                    spec: {}
+                    description: 'the minimum bytes of the session length'
+                    required: false
+                  - name: maximum-bytes
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - maximum-bytes
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 200
+                    spec: {}
+                    description: 'the maximum bytes of the session length'
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: unknown-udp
+            type: object
+            profiles:
+            - xpath:
+              - unknown-udp
+            validators: []
+            spec:
+              params:
+              - name: sessions-per-hour
+                type: int64
+                profiles:
+                - xpath:
+                  - sessions-per-hour
+                validators:
+                - type: length
+                  spec:
+                    min: 1
+                    max: 3600
+                spec: {}
+                description: 'session per hour'
+                required: false
+              - name: destinations-per-hour
+                type: int64
+                profiles:
+                - xpath:
+                  - destinations-per-hour
+                validators:
+                - type: length
+                  spec:
+                    min: 1
+                    max: 3600
+                spec: {}
+                description: 'destinations per hour'
+                required: false
+              - name: session-length
+                type: object
+                profiles:
+                - xpath:
+                  - session-length
+                validators: []
+                spec:
+                  params:
+                  - name: minimum-bytes
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - minimum-bytes
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 200
+                    spec: {}
+                    description: 'the minimum bytes of the session length'
+                    required: false
+                  - name: maximum-bytes
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - maximum-bytes
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 200
+                    spec: {}
+                    description: 'the maximum bytes of the session length'
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              variants: []
+            description: ''
+            required: false
+          variants: []
+        description: ''
+        required: false
+      - name: other-applications
+        type: object
+        profiles:
+        - xpath:
+          - other-applications
+        validators: []
+        spec:
+          params:
+          - name: irc
+            type: bool
+            profiles:
+            - xpath:
+              - irc
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          variants: []
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: report
+    type: object
+    profiles:
+    - xpath:
+      - report
+    validators: []
+    spec:
+      params:
+      - name: scheduled
+        type: bool
+        profiles:
+        - xpath:
+          - scheduled
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: topn
+        type: int64
+        profiles:
+        - xpath:
+          - topn
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 500
+        spec: {}
+        description: ''
+        required: false
+      - name: query
+        type: string
+        profiles:
+        - xpath:
+          - query
+        validators:
+        - type: length
+          spec:
+            max: 1024
+        spec: {}
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  variants: []
