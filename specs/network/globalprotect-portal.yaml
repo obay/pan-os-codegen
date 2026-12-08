@@ -2165,6 +2165,15 @@ spec:
                 description: Allow Authentication with User Credentials OR Client
                   Certificate
                 required: false
+              - name: use-default-browser
+                type: bool
+                profiles:
+                - xpath:
+                  - use-default-browser
+                validators: []
+                spec: {}
+                description: Use the default browser for SAML authentication
+                required: false
               variants: []
         description: ''
         required: false
