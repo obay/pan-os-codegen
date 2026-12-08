@@ -607,6 +607,32 @@ spec:
       - value: interzone
     description: ''
     required: false
+  - name: saas-tenant-list
+    type: list
+    profiles:
+    - xpath:
+      - saas-tenant-list
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: SaaS tenant list
+    required: false
+  - name: saas-user-list
+    type: list
+    profiles:
+    - xpath:
+      - saas-user-list
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: SaaS user list
+    required: false
   - name: schedule
     type: string
     profiles:
