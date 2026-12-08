@@ -54,13 +54,13 @@ func TestAccSecurityPolicy_SaasLists(t *testing.T) {
 		"prefix": config.StringVariable(prefix),
 	}
 
-	any := saasListsMembers{Members: []string{"any"}}
+	anyMember := saasListsMembers{Members: []string{"any"}}
 	createRule := func() {
 		xpath := fmt.Sprintf("/config/devices/entry[@name='localhost.localdomain']/device-group/entry[@name='%s-dg']/pre-rulebase/security/rules", prefix)
 		rule := saasListsRule{
-			Name: ruleName, From: any, To: any, Source: any, Destination: any, SourceUser: any,
-			Application: any, Service: saasListsMembers{Members: []string{"application-default"}}, Category: any,
-			SourceHip: any, DestinationHip: any, SaasTenantList: any, SaasUserList: any, Action: "allow",
+			Name: ruleName, From: anyMember, To: anyMember, Source: anyMember, Destination: anyMember, SourceUser: anyMember,
+			Application: anyMember, Service: saasListsMembers{Members: []string{"application-default"}}, Category: anyMember,
+			SourceHip: anyMember, DestinationHip: anyMember, SaasTenantList: anyMember, SaasUserList: anyMember, Action: "allow",
 		}
 		cmd := &xmlapi.Config{Action: "set", Xpath: xpath, Element: rule}
 		if _, _, err := sdkClient.Communicate(context.TODO(), cmd, false, nil); err != nil {
