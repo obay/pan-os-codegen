@@ -278,6 +278,10 @@ func (g *GenerateTerraformProvider) GenerateTerraformResource(resourceTyp proper
 			terraformProvider.ImportManager.AddOtherImport("github.com/PaloAltoNetworks/terraform-provider-panos/internal/manager", "sdkmanager")
 			terraformProvider.ImportManager.AddSdkImport("github.com/PaloAltoNetworks/pango/util", "pangoutil")
 		case properties.TerraformResourceConfig:
+			// Needed by the import state function, which decodes a base64 location.
+			terraformProvider.ImportManager.AddStandardImport("errors", "")
+			terraformProvider.ImportManager.AddStandardImport("encoding/base64", "")
+			terraformProvider.ImportManager.AddHashicorpImport("github.com/hashicorp/terraform-plugin-framework/path", "")
 			terraformProvider.ImportManager.AddOtherImport("github.com/PaloAltoNetworks/terraform-provider-panos/internal/manager", "sdkmanager")
 		case properties.TerraformResourceCustom:
 		}

@@ -25,7 +25,8 @@
 	if resp.Diagnostics.HasError() {
 		return
 	}
-{{- if .HasParent }}
+{{- if .IsConfig }}
+{{- else if .HasParent }}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("{{ .ParentAttribute.Underscore }}"), obj.{{ .ParentAttribute.CamelCase }})...)
   {{- if eq .PluralType "" }}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), obj.Name)...)

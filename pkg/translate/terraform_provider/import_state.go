@@ -10,8 +10,7 @@ import (
 
 // RenderImportStateMarshallers generates import state marshaller structs.
 func RenderImportStateMarshallers(resourceTyp properties.ResourceType, names *NameProvider, spec *properties.Normalization) (string, error) {
-	// Only singular entries can be imported at the time
-	if resourceTyp == properties.ResourceCustom || resourceTyp == properties.ResourceConfig {
+	if resourceTyp == properties.ResourceCustom {
 		return "", nil
 	}
 
@@ -71,8 +70,7 @@ type importStateStructSpec struct {
 
 // RenderImportStateStructs generates import state struct definitions.
 func RenderImportStateStructs(resourceTyp properties.ResourceType, names *NameProvider, spec *properties.Normalization) (string, error) {
-	// Only singular entries can be imported at the time
-	if resourceTyp == properties.ResourceCustom || resourceTyp == properties.ResourceConfig {
+	if resourceTyp == properties.ResourceCustom {
 		return "", nil
 	}
 
@@ -89,14 +87,12 @@ func RenderImportStateStructs(resourceTyp properties.ResourceType, names *NamePr
 
 // ResourceImportStateFunction generates the import state function for resources.
 func ResourceImportStateFunction(resourceTyp properties.ResourceType, names *NameProvider, spec *properties.Normalization) (string, error) {
-	if resourceTyp == properties.ResourceConfig {
-		return "", nil
-	}
 	if resourceTyp == properties.ResourceCustom {
 		return "o.ImportStateCustom(ctx, req, resp)", nil
 	}
 
 	type context struct {
+		IsConfig        bool
 		StructName      string
 		PluralType      object.TerraformPluralType
 		ResourceIsList  bool
@@ -180,7 +176,10 @@ func ResourceImportStateFunction(resourceTyp properties.ResourceType, names *Nam
 		if resourceTyp == properties.ResourceUuidPlural {
 			data.HasPosition = true
 		}
-	case properties.ResourceCustom, properties.ResourceConfig:
+	case properties.ResourceConfig:
+		// Config resources are singletons identified by their location alone.
+		data.IsConfig = true
+	case properties.ResourceCustom:
 		panic("unreachable")
 	}
 
@@ -377,7 +376,9 @@ func createImportStateStructSpecs(resourceTyp properties.ResourceType, names *Na
 			Type:          "types.Object",
 			Tags:          "`json:\"position\"`",
 		})
-	case properties.ResourceCustom, properties.ResourceConfig:
+	case properties.ResourceConfig:
+		// Location only.
+	case properties.ResourceCustom:
 		panic("unreachable")
 	}
 
@@ -489,7 +490,9 @@ func createImportStateMarshallerSpecs(resourceTyp properties.ResourceType, names
 			StructName: "TerraformPositionObject",
 			Tags:       "`json:\"position\"`",
 		})
-	case properties.ResourceCustom, properties.ResourceConfig:
+	case properties.ResourceConfig:
+		// Location only.
+	case properties.ResourceCustom:
 		panic(fmt.Sprintf("unreachable state: %s", resourceTyp))
 	}
 
