@@ -24,6 +24,19 @@ panos_xpath:
   - certificate
   vars: []
 locations:
+- name: shared
+  xpath:
+    path:
+    - config
+    - shared
+    vars: []
+  description: Located in the firewall or Panorama shared configuration
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
 - name: panorama
   xpath:
     path:
