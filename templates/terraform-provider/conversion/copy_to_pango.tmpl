@@ -98,7 +98,21 @@
 
     {{- if eq .Encryption.HashingType "client" }}
 	stateValue, found := ev.GetPlaintextValue(valueKey)
-	if !found || stateValue != o.{{ .TerraformName.CamelCase }}.Value{{ CamelCaseType .Type }}() {
+	if IsDeviceEncryptedValue(o.{{ .TerraformName.CamelCase }}.ValueString()) {
+		// Already in PAN-OS encrypted or hashed form: send it unchanged.
+		passthrough := o.{{ .TerraformName.CamelCase }}.ValueString()
+		err = ev.StoreEncryptedValue(valueKey, "{{ .Encryption.HashingType }}", passthrough)
+		if err != nil {
+			diags.AddError("Failed to manage encrypted values state", err.Error())
+			return diags
+		}
+		err = ev.StorePlaintextValue(valueKey, "{{ .Encryption.HashingType }}", passthrough)
+		if err != nil {
+			diags.AddError("Failed to manage encrypted values state", err.Error())
+			return diags
+		}
+		{{ .TerraformName.LowerCamelCase }}_value = &passthrough
+	} else if !found || stateValue != o.{{ .TerraformName.CamelCase }}.Value{{ CamelCaseType .Type }}() {
 		hashed, err := {{ .Encryption.HashingFunc }}(ctx, client, o.{{ .TerraformName.CamelCase }}.Value{{ CamelCaseType .Type }}())
 		if err != nil {
 			diags.AddError("Failed to hash sensitive value", err.Error())
