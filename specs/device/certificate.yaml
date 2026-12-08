@@ -434,6 +434,9 @@ spec:
         required: false
     description: ''
     required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
     variant_group_id: 0
   - name: common-name
     type: string
@@ -448,6 +451,9 @@ spec:
     spec: {}
     description: ''
     required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
     variant_group_id: 0
   - name: csr
     type: string
@@ -461,6 +467,9 @@ spec:
     spec: {}
     description: ''
     required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
     variant_group_id: 1
   - name: private-key
     type: string
@@ -476,6 +485,9 @@ spec:
     required: false
     hashing:
       type: solo
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
     variant_group_id: 2
   - name: private-key-on-hsm
     type: bool
@@ -486,6 +498,9 @@ spec:
     spec: {}
     description: ''
     required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
     variant_group_id: 2
   - name: public-key
     type: string
@@ -499,4 +514,7 @@ spec:
     spec: {}
     description: ''
     required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
     variant_group_id: 1
