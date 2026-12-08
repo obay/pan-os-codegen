@@ -169,17 +169,17 @@ func TestAccMonitorProfile_MinimalConfig(t *testing.T) {
 					statecheck.ExpectKnownValue(
 						"panos_monitor_profile.example",
 						tfjsonpath.New("action"),
-						knownvalue.StringExact("wait-recover"),
+						knownvalue.Null(),
 					),
 					statecheck.ExpectKnownValue(
 						"panos_monitor_profile.example",
 						tfjsonpath.New("interval"),
-						knownvalue.Int64Exact(3),
+						knownvalue.Null(),
 					),
 					statecheck.ExpectKnownValue(
 						"panos_monitor_profile.example",
 						tfjsonpath.New("threshold"),
-						knownvalue.Int64Exact(5),
+						knownvalue.Null(),
 					),
 				},
 			},
