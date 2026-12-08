@@ -379,6 +379,15 @@ spec:
           - value: tls1-2
         description: ''
         required: false
+      - name: enc-algo-aes-chacha20-poly1305
+        type: bool
+        profiles:
+        - xpath:
+          - enc-algo-aes-chacha20-poly1305
+        validators: []
+        spec: {}
+        description: Allow algorithm AES-CHACHA20-POLY1305
+        required: false
       variants: []
     description: Protocol Settings
     required: false
