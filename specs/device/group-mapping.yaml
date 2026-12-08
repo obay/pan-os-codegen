@@ -1,0 +1,469 @@
+name: Group Mapping
+terraform_provider_config:
+  description: Group Mapping
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: group_mapping
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - device
+  - groupmapping
+panos_xpath:
+  path:
+  - group-mapping
+  vars: []
+locations:
+- name: template-vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The vsys.
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys cannot be "shared".
+      type: entry
+  description: Located in a specific template, device and vsys.
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack-vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: The template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The vsys.
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys cannot be "shared".
+      type: entry
+  description: Located in a specific template, device and vsys.
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: ngfw_device
+      description: The NGFW device name
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The Virtual System name
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys name cannot be "shared". Use the "shared" location instead
+      type: entry
+  description: Located in a specific Virtual System
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: server-profile
+    type: string
+    profiles:
+    - xpath:
+      - server-profile
+    validators:
+    - type: length
+      spec:
+        max: 63
+    spec: {}
+    description: 'LDAP server object'
+    required: false
+  - name: disabled
+    type: bool
+    profiles:
+    - xpath:
+      - disabled
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: use-ldap-for-serialno-check
+    type: bool
+    profiles:
+    - xpath:
+      - use-ldap-for-serialno-check
+    validators: []
+    spec: {}
+    description: 'Use LDAP for fetching device serial numbers (GlobalProtect only)'
+    required: false
+  - name: use-modify-timestamp
+    type: bool
+    profiles:
+    - xpath:
+      - use-modify-timestamp
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: limited-group-search
+    type: bool
+    profiles:
+    - xpath:
+      - limited-group-search
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: nested-group-level
+    type: int64
+    profiles:
+    - xpath:
+      - nested-group-level
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 20
+    spec: {}
+    description: ''
+    required: false
+  - name: group-filter
+    type: string
+    profiles:
+    - xpath:
+      - group-filter
+    validators:
+    - type: length
+      spec:
+        max: 1024
+    spec: {}
+    description: 'ldap search filter for group'
+    required: false
+  - name: user-filter
+    type: string
+    profiles:
+    - xpath:
+      - user-filter
+    validators:
+    - type: length
+      spec:
+        max: 1024
+    spec: {}
+    description: 'ldap search filter for user'
+    required: false
+  - name: domain
+    type: string
+    profiles:
+    - xpath:
+      - domain
+    validators:
+    - type: length
+      spec:
+        max: 63
+    spec: {}
+    description: 'Domain name used for override'
+    required: false
+  - name: update-interval
+    type: int64
+    profiles:
+    - xpath:
+      - update-interval
+    validators:
+    - type: length
+      spec:
+        min: 60
+        max: 86400
+    spec: {}
+    description: 'Interval (seconds) for updating group membership, default is 3600 seconds'
+    required: false
+  - name: group-object
+    type: list
+    profiles:
+    - xpath:
+      - group-object
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'group object class'
+    required: false
+  - name: group-member
+    type: list
+    profiles:
+    - xpath:
+      - group-member
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'group member attribute'
+    required: false
+  - name: group-name
+    type: list
+    profiles:
+    - xpath:
+      - group-name
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'group name attribute'
+    required: false
+  - name: user-object
+    type: list
+    profiles:
+    - xpath:
+      - user-object
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'user object class'
+    required: false
+  - name: user-name
+    type: list
+    profiles:
+    - xpath:
+      - user-name
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'Primary user name attribute'
+    required: false
+  - name: user-email
+    type: list
+    profiles:
+    - xpath:
+      - user-email
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'User email attribute'
+    required: false
+  - name: group-email
+    type: list
+    profiles:
+    - xpath:
+      - group-email
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'Group email attribute'
+    required: false
+  - name: alternate-user-name-1
+    type: list
+    profiles:
+    - xpath:
+      - alternate-user-name-1
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'Alternate user name 1 attribute'
+    required: false
+  - name: alternate-user-name-2
+    type: list
+    profiles:
+    - xpath:
+      - alternate-user-name-2
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'Alternate user name 2 attribute'
+    required: false
+  - name: alternate-user-name-3
+    type: list
+    profiles:
+    - xpath:
+      - alternate-user-name-3
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'Alternate user name 3 attribute'
+    required: false
+  - name: container-object
+    type: list
+    profiles:
+    - xpath:
+      - container-object
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'container object class'
+    required: false
+  - name: last-modify-attr
+    type: list
+    profiles:
+    - xpath:
+      - last-modify-attr
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'last modify timestamp attribute'
+    required: false
+  - name: group-include-list
+    type: list
+    profiles:
+    - xpath:
+      - group-include-list
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'include list'
+    required: false
+  - name: custom-group
+    type: list
+    profiles:
+    - xpath:
+      - custom-group
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: ldap-filter
+            type: string
+            profiles:
+            - xpath:
+              - ldap-filter
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 1023
+            spec: {}
+            description: 'ldap filter criteria'
+            required: false
+          variants: []
+    description: 'custom group'
+    required: false
+  variants: []

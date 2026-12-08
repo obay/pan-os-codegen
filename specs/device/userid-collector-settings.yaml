@@ -1,0 +1,839 @@
+name: User-ID Collector Settings
+terraform_provider_config:
+  description: User-ID Collector Settings
+  skip_resource: false
+  skip_datasource: false
+  resource_type: config
+  resource_variants:
+  - singular
+  suffix: userid_collector_settings
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - device
+  - useridcollector
+panos_xpath:
+  path:
+  - user-id-collector
+  vars: []
+locations:
+- name: template-vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The vsys.
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys cannot be "shared".
+      type: entry
+  description: Located in a specific template, device and vsys.
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack-vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: The template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The vsys.
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys cannot be "shared".
+      type: entry
+  description: Located in a specific template, device and vsys.
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: vsys
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    - vsys
+    - $vsys
+    vars:
+    - name: ngfw_device
+      description: The NGFW device name
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: vsys
+      description: The Virtual System name
+      required: false
+      default: vsys1
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The vsys name cannot be "shared". Use the "shared" location instead
+      type: entry
+  description: Located in a specific Virtual System
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+entries: []
+spec:
+  params:
+  - name: setting
+    type: object
+    profiles:
+    - xpath:
+      - setting
+    validators: []
+    spec:
+      params:
+      - name: wmi-account
+        type: string
+        profiles:
+        - xpath:
+          - wmi-account
+        validators:
+        - type: length
+          spec:
+            min: 3
+            max: 255
+        spec: {}
+        description: 'AD account name for wmi query, e.g. domain\username'
+        required: false
+      - name: wmi-password
+        type: string
+        profiles:
+        - xpath:
+          - wmi-password
+        validators:
+        - type: length
+          spec:
+            max: 255
+        spec: {}
+        description: 'password for AD account for wmi query'
+        required: false
+        hashing:
+          type: solo
+      - name: domain-name
+        type: string
+        profiles:
+        - xpath:
+          - domain-name
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 256
+        spec: {}
+        description: 'DNS Domain Name'
+        required: false
+      - name: server-profile
+        type: string
+        profiles:
+        - xpath:
+          - server-profile
+        validators:
+        - type: length
+          spec:
+            max: 63
+        spec: {}
+        description: 'Kerberos server object'
+        required: false
+      - name: enable-security-log
+        type: bool
+        profiles:
+        - xpath:
+          - enable-security-log
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: security-log-interval
+        type: int64
+        profiles:
+        - xpath:
+          - security-log-interval
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 3600
+        spec: {}
+        description: 'security log monitor frequency in seconds'
+        required: false
+      - name: enable-session
+        type: bool
+        profiles:
+        - xpath:
+          - enable-session
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: session-interval
+        type: int64
+        profiles:
+        - xpath:
+          - session-interval
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 3600
+        spec: {}
+        description: 'windows server session monitor frequency in seconds'
+        required: false
+      - name: edirectory-query-interval
+        type: int64
+        profiles:
+        - xpath:
+          - edirectory-query-interval
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 3600
+        spec: {}
+        description: 'server session read frequency in seconds'
+        required: false
+      - name: enable-probing
+        type: bool
+        profiles:
+        - xpath:
+          - enable-probing
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: client-probing-interval
+        type: int64
+        profiles:
+        - xpath:
+          - client-probing-interval
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 1440
+        spec: {}
+        description: 'wmi client probing frequency in minutes'
+        required: false
+      - name: enable-mapping-timeout
+        type: bool
+        profiles:
+        - xpath:
+          - enable-mapping-timeout
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: ip-user-mapping-timeout
+        type: int64
+        profiles:
+        - xpath:
+          - ip-user-mapping-timeout
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 1440
+        spec: {}
+        description: 'ip user mapping timeout in minutes'
+        required: false
+      - name: enable-user-match
+        type: bool
+        profiles:
+        - xpath:
+          - enable-user-match
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: syslog-service-profile
+        type: string
+        profiles:
+        - xpath:
+          - syslog-service-profile
+        validators:
+        - type: length
+          spec:
+            max: 255
+        spec: {}
+        description: 'Syslog service ssl-tls profile'
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: syslog-parse-profile
+    type: list
+    profiles:
+    - xpath:
+      - syslog-parse-profile
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: description
+            type: string
+            profiles:
+            - xpath:
+              - description
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 255
+            spec: {}
+            description: ''
+            required: false
+          variants:
+          - name: regex-identifier
+            type: object
+            profiles:
+            - xpath:
+              - regex-identifier
+            validators: []
+            spec:
+              params:
+              - name: event-regex
+                type: string
+                profiles:
+                - xpath:
+                  - event-regex
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: 'regex to identify authentication message'
+                required: false
+              - name: username-regex
+                type: string
+                profiles:
+                - xpath:
+                  - username-regex
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: 'regex to identify user name'
+                required: false
+              - name: address-regex
+                type: string
+                profiles:
+                - xpath:
+                  - address-regex
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: 'regex to identify address'
+                required: false
+              variants: []
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: field-identifier
+            type: object
+            profiles:
+            - xpath:
+              - field-identifier
+            validators: []
+            spec:
+              params:
+              - name: event-string
+                type: string
+                profiles:
+                - xpath:
+                  - event-string
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: 'string to identify authentication message'
+                required: false
+              - name: username-prefix
+                type: string
+                profiles:
+                - xpath:
+                  - username-prefix
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: 'string to identify user name'
+                required: false
+              - name: username-delimiter
+                type: string
+                profiles:
+                - xpath:
+                  - username-delimiter
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: ''
+                required: false
+              - name: address-prefix
+                type: string
+                profiles:
+                - xpath:
+                  - address-prefix
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: 'string to identify address'
+                required: false
+              - name: address-delimiter
+                type: string
+                profiles:
+                - xpath:
+                  - address-delimiter
+                validators:
+                - type: length
+                  spec:
+                    max: 1024
+                spec: {}
+                description: ''
+                required: false
+              - name: address-per-log
+                type: int64
+                profiles:
+                - xpath:
+                  - address-per-log
+                validators:
+                - type: length
+                  spec:
+                    min: 1
+                    max: 3
+                spec: {}
+                description: 'Maximum number of addresses per log'
+                required: false
+              variants: []
+            description: 'identifier based on strings'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+    description: ''
+    required: false
+  - name: server-monitor
+    type: list
+    profiles:
+    - xpath:
+      - server-monitor
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: description
+            type: string
+            profiles:
+            - xpath:
+              - description
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 1023
+            spec: {}
+            description: ''
+            required: false
+          - name: disabled
+            type: bool
+            profiles:
+            - xpath:
+              - disabled
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          variants:
+          - name: active-directory
+            type: object
+            profiles:
+            - xpath:
+              - active-directory
+            validators: []
+            spec:
+              params:
+              - name: type
+                type: enum
+                profiles:
+                - xpath:
+                  - type
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'WMI'
+                    - 'WinRM-HTTP'
+                    - 'WinRM-HTTPS'
+                spec:
+                  values:
+                  - value: 'WMI'
+                  - value: 'WinRM-HTTP'
+                  - value: 'WinRM-HTTPS'
+                description: 'Transport protocol'
+                required: false
+              - name: host
+                type: string
+                profiles:
+                - xpath:
+                  - host
+                validators: []
+                spec: {}
+                description: 'IP address or hostname for the server'
+                required: false
+              variants: []
+            description: 'Microsoft Active Directory'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: exchange
+            type: object
+            profiles:
+            - xpath:
+              - exchange
+            validators: []
+            spec:
+              params:
+              - name: type
+                type: enum
+                profiles:
+                - xpath:
+                  - type
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'WMI'
+                    - 'WinRM-HTTP'
+                    - 'WinRM-HTTPS'
+                spec:
+                  values:
+                  - value: 'WMI'
+                  - value: 'WinRM-HTTP'
+                  - value: 'WinRM-HTTPS'
+                description: 'Transport protocol'
+                required: false
+              - name: host
+                type: string
+                profiles:
+                - xpath:
+                  - host
+                validators: []
+                spec: {}
+                description: 'IP address or hostname for the server'
+                required: false
+              variants: []
+            description: 'Microsoft Exchange'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: e-directory
+            type: object
+            profiles:
+            - xpath:
+              - e-directory
+            validators: []
+            spec:
+              params:
+              - name: server-profile
+                type: string
+                profiles:
+                - xpath:
+                  - server-profile
+                validators:
+                - type: length
+                  spec:
+                    max: 63
+                spec: {}
+                description: 'LDAP server object'
+                required: false
+              variants: []
+            description: 'Novell eDirectory'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: syslog
+            type: object
+            profiles:
+            - xpath:
+              - syslog
+            validators: []
+            spec:
+              params:
+              - name: address
+                type: string
+                profiles:
+                - xpath:
+                  - address
+                validators: []
+                spec: {}
+                description: 'IP address for the syslog server'
+                required: false
+              - name: connection-type
+                type: enum
+                profiles:
+                - xpath:
+                  - connection-type
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'udp'
+                    - 'ssl'
+                spec:
+                  values:
+                  - value: 'udp'
+                  - value: 'ssl'
+                description: ''
+                required: false
+              - name: syslog-parse-profile
+                type: list
+                profiles:
+                - xpath:
+                  - syslog-parse-profile
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params:
+                      - name: event-type
+                        type: enum
+                        profiles:
+                        - xpath:
+                          - event-type
+                        validators:
+                        - type: values
+                          spec:
+                            values:
+                            - 'login'
+                            - 'logout'
+                        spec:
+                          values:
+                          - value: 'login'
+                          - value: 'logout'
+                        description: ''
+                        required: false
+                      variants: []
+                description: 'Syslog Parse Profile'
+                required: false
+              - name: default-domain-name
+                type: string
+                profiles:
+                - xpath:
+                  - default-domain-name
+                validators:
+                - type: length
+                  spec:
+                    max: 63
+                spec: {}
+                description: ''
+                required: false
+              variants: []
+            description: 'Syslog Sender'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+    description: 'servers to monitor'
+    required: false
+  - name: include-exclude-network
+    type: list
+    profiles:
+    - xpath:
+      - include-exclude-network
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: disabled
+            type: bool
+            profiles:
+            - xpath:
+              - disabled
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: discovery
+            type: enum
+            profiles:
+            - xpath:
+              - discovery
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'include'
+                - 'exclude'
+            spec:
+              values:
+              - value: 'include'
+              - value: 'exclude'
+            description: 'default is include'
+            required: false
+          - name: network-address
+            type: string
+            profiles:
+            - xpath:
+              - network-address
+            validators: []
+            spec: {}
+            description: 'network address/prefix to include or exclude'
+            required: false
+          variants: []
+    description: 'include exclude networks'
+    required: false
+  - name: include-exclude-network-sequence
+    type: object
+    profiles:
+    - xpath:
+      - include-exclude-network-sequence
+    validators: []
+    spec:
+      params:
+      - name: include-exclude-network
+        type: list
+        profiles:
+        - xpath:
+          - include-exclude-network
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: ignore-user
+    type: list
+    profiles:
+    - xpath:
+      - ignore-user
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: 'ignore user list'
+    required: false
+  variants: []

@@ -1,0 +1,3921 @@
+name: Log Collector
+terraform_provider_config:
+  description: Log Collector
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: log_collector
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - panorama
+  - logcollector
+panos_xpath:
+  path:
+  - log-collector
+  vars: []
+locations:
+- name: system
+  xpath:
+    path:
+    - config
+    - devices
+    - $device
+    vars:
+    - name: device
+      description: Device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: System-level configuration
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: authentication-setting
+    type: object
+    profiles:
+    - xpath:
+      - authentication-setting
+    validators: []
+    spec:
+      params:
+      - name: users
+        type: list
+        profiles:
+        - xpath:
+          - users
+          - entry
+          type: entry
+        validators: []
+        spec:
+          type: object
+          items:
+            type: object
+            spec:
+              params:
+              - name: phash
+                type: string
+                profiles:
+                - xpath:
+                  - phash
+                validators:
+                - type: length
+                  spec:
+                    max: 63
+                spec: {}
+                description: ''
+                required: false
+              - name: authentication-profile
+                type: string
+                profiles:
+                - xpath:
+                  - authentication-profile
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: password-profile
+                type: string
+                profiles:
+                - xpath:
+                  - password-profile
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: permissions
+                type: object
+                profiles:
+                - xpath:
+                  - permissions
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: role-based
+                    type: object
+                    profiles:
+                    - xpath:
+                      - role-based
+                    validators: []
+                    spec:
+                      params: []
+                      variants:
+                      - name: superuser
+                        type: enum
+                        profiles:
+                        - xpath:
+                          - superuser
+                        validators:
+                        - type: values
+                          spec:
+                            values:
+                            - 'yes'
+                        spec:
+                          values:
+                          - value: 'yes'
+                        description: ''
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                    description: ''
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: ''
+                required: false
+              - name: public-key
+                type: string
+                profiles:
+                - xpath:
+                  - public-key
+                validators:
+                - type: length
+                  spec:
+                    min: 256
+                    max: 4096
+                spec: {}
+                description: 'Public RSA'
+                required: false
+              variants: []
+        description: 'Locally defined admin users'
+        required: false
+      - name: imported-panorama-admin-users
+        type: list
+        profiles:
+        - xpath:
+          - imported-panorama-admin-users
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: 'Imported Panorama admin users, with name different from locally defined'
+        required: false
+      - name: idle-timeout
+        type: string
+        profiles:
+        - xpath:
+          - idle-timeout
+        validators: []
+        spec: {}
+        description: 'default administrative session idle timeout in minutes'
+        required: false
+      - name: api
+        type: object
+        profiles:
+        - xpath:
+          - api
+        validators: []
+        spec:
+          params:
+          - name: key
+            type: object
+            profiles:
+            - xpath:
+              - key
+            validators: []
+            spec:
+              params:
+              - name: lifetime
+                type: string
+                profiles:
+                - xpath:
+                  - lifetime
+                validators: []
+                spec: {}
+                description: 'api key lifetime in minutes'
+                required: false
+              - name: certificate
+                type: string
+                profiles:
+                - xpath:
+                  - certificate
+                validators:
+                - type: length
+                  spec:
+                    max: 64
+                spec: {}
+                description: 'Self-signed RSA CA Certificate (3072+ bit length) to en/decrypt API key ; Changes to the API Key certificate value will invalidate all existing API keys'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          variants: []
+        description: ''
+        required: false
+      - name: admin-lockout
+        type: object
+        profiles:
+        - xpath:
+          - admin-lockout
+        validators: []
+        spec:
+          params:
+          - name: failed-attempts
+            type: int64
+            profiles:
+            - xpath:
+              - failed-attempts
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 10
+            spec: {}
+            description: 'Number of failed login attempts to trigger lock-out'
+            required: false
+          - name: lockout-time
+            type: int64
+            profiles:
+            - xpath:
+              - lockout-time
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 60
+            spec: {}
+            description: 'Number of minutes to lock-out'
+            required: false
+          variants: []
+        description: 'Administrative login lockout settings'
+        required: false
+      - name: admin-session
+        type: object
+        profiles:
+        - xpath:
+          - admin-session
+        validators: []
+        spec:
+          params:
+          - name: max-session-count
+            type: int64
+            profiles:
+            - xpath:
+              - max-session-count
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 4
+            spec: {}
+            description: 'Set the maximum number of sessions administrators are allowed'
+            required: false
+          - name: max-session-time
+            type: string
+            profiles:
+            - xpath:
+              - max-session-time
+            validators:
+            - type: length
+              spec:
+                max: 4
+            spec: {}
+            description: 'Set the maximum session time (60-1499 minutes)'
+            required: false
+          variants: []
+        description: 'Administrative session limits'
+        required: false
+      - name: authentication-profile
+        type: string
+        profiles:
+        - xpath:
+          - authentication-profile
+        validators: []
+        spec: {}
+        description: 'Authentication profile to use for non-local admins. Only RADIUS, TACACS+ and authentication sequence are supported.'
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: secure-conn-server
+    type: object
+    profiles:
+    - xpath:
+      - secure-conn-server
+    validators: []
+    spec:
+      params:
+      - name: ssl-tls-service-profile
+        type: string
+        profiles:
+        - xpath:
+          - ssl-tls-service-profile
+        validators:
+        - type: length
+          spec:
+            max: 255
+        spec: {}
+        description: 'SSL TLS service profile'
+        required: false
+      - name: certificate-profile
+        type: string
+        profiles:
+        - xpath:
+          - certificate-profile
+        validators:
+        - type: length
+          spec:
+            max: 255
+        spec: {}
+        description: 'profile for verifying client certificates'
+        required: false
+      - name: enable-secure-user-id-communication
+        type: bool
+        profiles:
+        - xpath:
+          - enable-secure-user-id-communication
+        validators: []
+        spec: {}
+        description: 'Use the secure-server settings for User Identification connections. Default setting : ''no'''
+        required: false
+      - name: disable-pre-defined-cert
+        type: bool
+        profiles:
+        - xpath:
+          - disable-pre-defined-cert
+        validators: []
+        spec: {}
+        description: 'Disable connections using predefined certificates. Default setting: ''no'''
+        required: false
+      - name: check-client-identity
+        type: bool
+        profiles:
+        - xpath:
+          - check-client-identity
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: check-authorization-list
+        type: bool
+        profiles:
+        - xpath:
+          - check-authorization-list
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: disconnect-wait-time
+        type: int64
+        profiles:
+        - xpath:
+          - disconnect-wait-time
+        validators:
+        - type: length
+          spec:
+            min: 0
+            max: 44640
+        spec: {}
+        description: 'Disconnect previously established connections on configuration change after wait time (in minutes, Min: 0(ASAP), Default: 1 min, Max: 44640 i.e 31 days).'
+        required: false
+      - name: authorization-list
+        type: list
+        profiles:
+        - xpath:
+          - authorization-list
+          - entry
+          type: entry
+        validators: []
+        spec:
+          type: object
+          items:
+            type: object
+            spec:
+              params:
+              - name: identifier
+                type: object
+                profiles:
+                - xpath:
+                  - identifier
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: subject
+                    type: object
+                    profiles:
+                    - xpath:
+                      - subject
+                    validators: []
+                    spec:
+                      params:
+                      - name: common-name
+                        type: string
+                        profiles:
+                        - xpath:
+                          - common-name
+                        validators:
+                        - type: length
+                          spec:
+                            min: 1
+                            max: 63
+                        spec: {}
+                        description: 'Subject Common Name'
+                        required: false
+                      variants: []
+                    description: ''
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: subject-alt-name
+                    type: object
+                    profiles:
+                    - xpath:
+                      - subject-alt-name
+                    validators: []
+                    spec:
+                      params: []
+                      variants:
+                      - name: ip
+                        type: string
+                        profiles:
+                        - xpath:
+                          - ip
+                        validators: []
+                        spec: {}
+                        description: 'Subject alternate name IP'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: hostname
+                        type: string
+                        profiles:
+                        - xpath:
+                          - hostname
+                        validators:
+                        - type: length
+                          spec:
+                            min: 1
+                            max: 63
+                        spec: {}
+                        description: 'Subject alternate name DNS'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: email
+                        type: string
+                        profiles:
+                        - xpath:
+                          - email
+                        validators:
+                        - type: length
+                          spec:
+                            max: 255
+                        spec: {}
+                        description: 'Email address of the contact person'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                    description: ''
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: ''
+                required: false
+              variants: []
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: secure-conn-client
+    type: object
+    profiles:
+    - xpath:
+      - secure-conn-client
+    validators: []
+    spec:
+      params:
+      - name: certificate-type
+        type: object
+        profiles:
+        - xpath:
+          - certificate-type
+        validators: []
+        spec:
+          params: []
+          variants:
+          - name: none
+            type: object
+            profiles:
+            - xpath:
+              - none
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: local
+            type: object
+            profiles:
+            - xpath:
+              - local
+            validators: []
+            spec:
+              params:
+              - name: certificate
+                type: string
+                profiles:
+                - xpath:
+                  - certificate
+                validators:
+                - type: length
+                  spec:
+                    max: 255
+                spec: {}
+                description: 'Custom certificate used in management connections to Panorama and Log collectors'
+                required: false
+              - name: certificate-profile
+                type: string
+                profiles:
+                - xpath:
+                  - certificate-profile
+                validators:
+                - type: length
+                  spec:
+                    max: 255
+                spec: {}
+                description: ''
+                required: false
+              variants: []
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: scep
+            type: object
+            profiles:
+            - xpath:
+              - scep
+            validators: []
+            spec:
+              params:
+              - name: scep-profile
+                type: string
+                profiles:
+                - xpath:
+                  - scep-profile
+                validators:
+                - type: length
+                  spec:
+                    max: 255
+                spec: {}
+                description: 'SCEP profile name'
+                required: false
+              - name: certificate-profile
+                type: string
+                profiles:
+                - xpath:
+                  - certificate-profile
+                validators:
+                - type: length
+                  spec:
+                    max: 255
+                spec: {}
+                description: ''
+                required: false
+              variants: []
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+        description: 'Device Client Certificate Type'
+        required: false
+      - name: enable-secure-user-id-communication
+        type: bool
+        profiles:
+        - xpath:
+          - enable-secure-user-id-communication
+        validators: []
+        spec: {}
+        description: 'Use the secure-client certificate settings for User Identification connections. Default setting : ''no'''
+        required: false
+      - name: check-server-identity
+        type: bool
+        profiles:
+        - xpath:
+          - check-server-identity
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: deviceconfig
+    type: object
+    profiles:
+    - xpath:
+      - deviceconfig
+    validators: []
+    spec:
+      params:
+      - name: system
+        type: object
+        profiles:
+        - xpath:
+          - system
+        validators: []
+        spec:
+          params:
+          - name: login-banner
+            type: string
+            profiles:
+            - xpath:
+              - login-banner
+            validators:
+            - type: length
+              spec:
+                max: 3200
+            spec: {}
+            description: ''
+            required: false
+          - name: hostname
+            type: string
+            profiles:
+            - xpath:
+              - hostname
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 32
+            spec: {}
+            description: ''
+            required: false
+          - name: domain
+            type: string
+            profiles:
+            - xpath:
+              - domain
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 32
+            spec: {}
+            description: ''
+            required: false
+          - name: speed-duplex
+            type: enum
+            profiles:
+            - xpath:
+              - speed-duplex
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto-negotiate'
+                - '10Mbps-half-duplex'
+                - '10Mbps-full-duplex'
+                - '100Mbps-half-duplex'
+                - '100Mbps-full-duplex'
+                - '1Gbps-half-duplex'
+                - '1Gbps-full-duplex'
+            spec:
+              values:
+              - value: 'auto-negotiate'
+              - value: '10Mbps-half-duplex'
+              - value: '10Mbps-full-duplex'
+              - value: '100Mbps-half-duplex'
+              - value: '100Mbps-full-duplex'
+              - value: '1Gbps-half-duplex'
+              - value: '1Gbps-full-duplex'
+            description: 'Speed and duplex for the management interface'
+            required: false
+          - name: syslog-certificate
+            type: string
+            profiles:
+            - xpath:
+              - syslog-certificate
+            validators: []
+            spec: {}
+            description: 'client certificate for syslog'
+            required: false
+          - name: inbound-syslog-certificate
+            type: string
+            profiles:
+            - xpath:
+              - inbound-syslog-certificate
+            validators: []
+            spec: {}
+            description: 'server certificate for syslog'
+            required: false
+          - name: type
+            type: object
+            profiles:
+            - xpath:
+              - type
+            validators: []
+            spec:
+              params: []
+              variants:
+              - name: static
+                type: object
+                profiles:
+                - xpath:
+                  - static
+                validators: []
+                spec: {}
+                description: 'Static IP-address/Netmask'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: dhcp-client
+                type: object
+                profiles:
+                - xpath:
+                  - dhcp-client
+                validators: []
+                spec: {}
+                description: 'DHCP client option'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+            description: 'Static/DHCP ip-allocation'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IP address for the management interface'
+            required: false
+          - name: public-ip-address
+            type: string
+            profiles:
+            - xpath:
+              - public-ip-address
+            validators: []
+            spec: {}
+            description: 'Public IP address for the management interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IP netmask for the management interface'
+            required: false
+          - name: default-gateway
+            type: string
+            profiles:
+            - xpath:
+              - default-gateway
+            validators: []
+            spec: {}
+            description: 'Default gateway'
+            required: false
+          - name: ipv6-address
+            type: string
+            profiles:
+            - xpath:
+              - ipv6-address
+            validators: []
+            spec: {}
+            description: 'IPv6 address for the management interface'
+            required: false
+          - name: ipv6-default-gateway
+            type: string
+            profiles:
+            - xpath:
+              - ipv6-default-gateway
+            validators: []
+            spec: {}
+            description: 'IPv6 Default gateway'
+            required: false
+          - name: mtu
+            type: int64
+            profiles:
+            - xpath:
+              - mtu
+            validators:
+            - type: length
+              spec:
+                min: 576
+                max: 1500
+            spec: {}
+            description: 'Maximum Transmission Unit for the management interface'
+            required: false
+          - name: service
+            type: object
+            profiles:
+            - xpath:
+              - service
+            validators: []
+            spec:
+              params:
+              - name: disable-ssh
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-ssh
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-icmp
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-icmp
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-snmp
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-snmp
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-userid-service
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-userid-service
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-device-log-collection
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-device-log-collection
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-collector-group-communication
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-collector-group-communication
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-syslog-forwarding
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-syslog-forwarding
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: disable-device-telemetry-forwarding
+                type: bool
+                profiles:
+                - xpath:
+                  - disable-device-telemetry-forwarding
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: panorama-server
+            type: string
+            profiles:
+            - xpath:
+              - panorama-server
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: 'Panorama server (IP address or FQDN)'
+            required: false
+          - name: panorama-server-2
+            type: string
+            profiles:
+            - xpath:
+              - panorama-server-2
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: 'Panorama server 2 (IP address or FQDN)'
+            required: false
+          - name: dns-setting
+            type: object
+            profiles:
+            - xpath:
+              - dns-setting
+            validators: []
+            spec:
+              params:
+              - name: servers
+                type: object
+                profiles:
+                - xpath:
+                  - servers
+                validators: []
+                spec:
+                  params:
+                  - name: primary
+                    type: string
+                    profiles:
+                    - xpath:
+                      - primary
+                    validators: []
+                    spec: {}
+                    description: 'Primary DNS server IP address'
+                    required: false
+                  - name: secondary
+                    type: string
+                    profiles:
+                    - xpath:
+                      - secondary
+                    validators: []
+                    spec: {}
+                    description: 'Secondary DNS server IP address'
+                    required: false
+                  variants: []
+                description: 'Primary and secondary dns servers'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: ntp-servers
+            type: object
+            profiles:
+            - xpath:
+              - ntp-servers
+            validators: []
+            spec:
+              params:
+              - name: primary-ntp-server
+                type: object
+                profiles:
+                - xpath:
+                  - primary-ntp-server
+                validators: []
+                spec:
+                  params:
+                  - name: ntp-server-address
+                    type: string
+                    profiles:
+                    - xpath:
+                      - ntp-server-address
+                    validators:
+                    - type: length
+                      spec:
+                        max: 63
+                    spec: {}
+                    description: 'NTP Server IP Address or Domain Name'
+                    required: false
+                  - name: authentication-type
+                    type: object
+                    profiles:
+                    - xpath:
+                      - authentication-type
+                    validators: []
+                    spec:
+                      params: []
+                      variants:
+                      - name: none
+                        type: object
+                        profiles:
+                        - xpath:
+                          - none
+                        validators: []
+                        spec: {}
+                        description: 'No NTP Authentication'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: symmetric-key
+                        type: object
+                        profiles:
+                        - xpath:
+                          - symmetric-key
+                        validators: []
+                        spec:
+                          params:
+                          - name: key-id
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - key-id
+                            validators:
+                            - type: length
+                              spec:
+                                min: 1
+                                max: 65534
+                            spec: {}
+                            description: 'Symmetric Key Number'
+                            required: false
+                          - name: algorithm
+                            type: object
+                            profiles:
+                            - xpath:
+                              - algorithm
+                            validators: []
+                            spec:
+                              params: []
+                              variants:
+                              - name: md5
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - md5
+                                validators: []
+                                spec:
+                                  params:
+                                  - name: authentication-key
+                                    type: string
+                                    profiles:
+                                    - xpath:
+                                      - authentication-key
+                                    validators:
+                                    - type: length
+                                      spec:
+                                        min: 6
+                                        max: 32
+                                    spec: {}
+                                    description: 'Symmetric Key MD5 String'
+                                    required: false
+                                    hashing:
+                                      type: solo
+                                  variants: []
+                                description: 'Symmetric Key Type MD5'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                              - name: sha1
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - sha1
+                                validators: []
+                                spec:
+                                  params:
+                                  - name: authentication-key
+                                    type: string
+                                    profiles:
+                                    - xpath:
+                                      - authentication-key
+                                    validators:
+                                    - type: length
+                                      spec:
+                                        min: 40
+                                        max: 40
+                                    spec: {}
+                                    description: 'Symmetric Key SHA1 Hexadecimal'
+                                    required: false
+                                    hashing:
+                                      type: solo
+                                  variants: []
+                                description: 'Symmetric Key Type SHA1'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                            description: ''
+                            required: false
+                          variants: []
+                        description: 'Symmetric Key Information'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: autokey
+                        type: object
+                        profiles:
+                        - xpath:
+                          - autokey
+                        validators: []
+                        spec: {}
+                        description: 'Autokey Authentication'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                    description: ''
+                    required: false
+                  variants: []
+                description: 'Primary NTP Server Information'
+                required: false
+              - name: secondary-ntp-server
+                type: object
+                profiles:
+                - xpath:
+                  - secondary-ntp-server
+                validators: []
+                spec:
+                  params:
+                  - name: ntp-server-address
+                    type: string
+                    profiles:
+                    - xpath:
+                      - ntp-server-address
+                    validators:
+                    - type: length
+                      spec:
+                        max: 63
+                    spec: {}
+                    description: 'NTP Server IP Address or Domain Name'
+                    required: false
+                  - name: authentication-type
+                    type: object
+                    profiles:
+                    - xpath:
+                      - authentication-type
+                    validators: []
+                    spec:
+                      params: []
+                      variants:
+                      - name: none
+                        type: object
+                        profiles:
+                        - xpath:
+                          - none
+                        validators: []
+                        spec: {}
+                        description: 'No NTP Authentication'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: symmetric-key
+                        type: object
+                        profiles:
+                        - xpath:
+                          - symmetric-key
+                        validators: []
+                        spec:
+                          params:
+                          - name: key-id
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - key-id
+                            validators:
+                            - type: length
+                              spec:
+                                min: 1
+                                max: 65534
+                            spec: {}
+                            description: 'Symmetric Key Number'
+                            required: false
+                          - name: algorithm
+                            type: object
+                            profiles:
+                            - xpath:
+                              - algorithm
+                            validators: []
+                            spec:
+                              params: []
+                              variants:
+                              - name: md5
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - md5
+                                validators: []
+                                spec:
+                                  params:
+                                  - name: authentication-key
+                                    type: string
+                                    profiles:
+                                    - xpath:
+                                      - authentication-key
+                                    validators:
+                                    - type: length
+                                      spec:
+                                        min: 6
+                                        max: 32
+                                    spec: {}
+                                    description: 'Symmetric Key MD5 String'
+                                    required: false
+                                    hashing:
+                                      type: solo
+                                  variants: []
+                                description: 'Symmetric Key Type MD5'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                              - name: sha1
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - sha1
+                                validators: []
+                                spec:
+                                  params:
+                                  - name: authentication-key
+                                    type: string
+                                    profiles:
+                                    - xpath:
+                                      - authentication-key
+                                    validators:
+                                    - type: length
+                                      spec:
+                                        min: 40
+                                        max: 40
+                                    spec: {}
+                                    description: 'Symmetric Key SHA1 Hexadecimal'
+                                    required: false
+                                    hashing:
+                                      type: solo
+                                  variants: []
+                                description: 'Symmetric Key Type SHA1'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                            description: ''
+                            required: false
+                          variants: []
+                        description: 'Symmetric Key Information'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: autokey
+                        type: object
+                        profiles:
+                        - xpath:
+                          - autokey
+                        validators: []
+                        spec: {}
+                        description: 'Autokey Authentication'
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                    description: ''
+                    required: false
+                  variants: []
+                description: 'Secondary NTP Server Information'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: timezone
+            type: enum
+            profiles:
+            - xpath:
+              - timezone
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'Africa/Abidjan'
+                - 'Africa/Accra'
+                - 'Africa/Addis_Ababa'
+                - 'Africa/Algiers'
+                - 'Africa/Asmara'
+                - 'Africa/Asmera'
+                - 'Africa/Bamako'
+                - 'Africa/Bangui'
+                - 'Africa/Banjul'
+                - 'Africa/Bissau'
+                - 'Africa/Blantyre'
+                - 'Africa/Brazzaville'
+                - 'Africa/Bujumbura'
+                - 'Africa/Cairo'
+                - 'Africa/Casablanca'
+                - 'Africa/Ceuta'
+                - 'Africa/Conakry'
+                - 'Africa/Dakar'
+                - 'Africa/Dar_es_Salaam'
+                - 'Africa/Djibouti'
+                - 'Africa/Douala'
+                - 'Africa/El_Aaiun'
+                - 'Africa/Freetown'
+                - 'Africa/Gaborone'
+                - 'Africa/Harare'
+                - 'Africa/Johannesburg'
+                - 'Africa/Kampala'
+                - 'Africa/Khartoum'
+                - 'Africa/Kigali'
+                - 'Africa/Kinshasa'
+                - 'Africa/Lagos'
+                - 'Africa/Libreville'
+                - 'Africa/Lome'
+                - 'Africa/Luanda'
+                - 'Africa/Lubumbashi'
+                - 'Africa/Lusaka'
+                - 'Africa/Malabo'
+                - 'Africa/Maputo'
+                - 'Africa/Maseru'
+                - 'Africa/Mbabane'
+                - 'Africa/Mogadishu'
+                - 'Africa/Monrovia'
+                - 'Africa/Nairobi'
+                - 'Africa/Ndjamena'
+                - 'Africa/Niamey'
+                - 'Africa/Nouakchott'
+                - 'Africa/Ouagadougou'
+                - 'Africa/Porto-Novo'
+                - 'Africa/Sao_Tome'
+                - 'Africa/Timbuktu'
+                - 'Africa/Tripoli'
+                - 'Africa/Tunis'
+                - 'Africa/Windhoek'
+                - 'America/Adak'
+                - 'America/Anchorage'
+                - 'America/Anguilla'
+                - 'America/Antigua'
+                - 'America/Araguaina'
+                - 'America/Argentina/Buenos_Aires'
+                - 'America/Argentina/Catamarca'
+                - 'America/Argentina/ComodRivadavia'
+                - 'America/Argentina/Cordoba'
+                - 'America/Argentina/Jujuy'
+                - 'America/Argentina/La_Rioja'
+                - 'America/Argentina/Mendoza'
+                - 'America/Argentina/Rio_Gallegos'
+                - 'America/Argentina/Salta'
+                - 'America/Argentina/San_Juan'
+                - 'America/Argentina/San_Luis'
+                - 'America/Argentina/Tucuman'
+                - 'America/Argentina/Ushuaia'
+                - 'America/Aruba'
+                - 'America/Asuncion'
+                - 'America/Atikokan'
+                - 'America/Atka'
+                - 'America/Bahia'
+                - 'America/Barbados'
+                - 'America/Belem'
+                - 'America/Belize'
+                - 'America/Blanc-Sablon'
+                - 'America/Boa_Vista'
+                - 'America/Bogota'
+                - 'America/Boise'
+                - 'America/Buenos_Aires'
+                - 'America/Cambridge_Bay'
+                - 'America/Campo_Grande'
+                - 'America/Cancun'
+                - 'America/Caracas'
+                - 'America/Catamarca'
+                - 'America/Cayenne'
+                - 'America/Cayman'
+                - 'America/Chicago'
+                - 'America/Chihuahua'
+                - 'America/Coral_Harbour'
+                - 'America/Cordoba'
+                - 'America/Costa_Rica'
+                - 'America/Cuiaba'
+                - 'America/Curacao'
+                - 'America/Danmarkshavn'
+                - 'America/Dawson'
+                - 'America/Dawson_Creek'
+                - 'America/Denver'
+                - 'America/Detroit'
+                - 'America/Dominica'
+                - 'America/Edmonton'
+                - 'America/Eirunepe'
+                - 'America/El_Salvador'
+                - 'America/Ensenada'
+                - 'America/Fortaleza'
+                - 'America/Fort_Wayne'
+                - 'America/Glace_Bay'
+                - 'America/Godthab'
+                - 'America/Goose_Bay'
+                - 'America/Grand_Turk'
+                - 'America/Grenada'
+                - 'America/Guadeloupe'
+                - 'America/Guatemala'
+                - 'America/Guayaquil'
+                - 'America/Guyana'
+                - 'America/Halifax'
+                - 'America/Havana'
+                - 'America/Hermosillo'
+                - 'America/Indiana/Indianapolis'
+                - 'America/Indiana/Knox'
+                - 'America/Indiana/Marengo'
+                - 'America/Indiana/Petersburg'
+                - 'America/Indianapolis'
+                - 'America/Indiana/Tell_City'
+                - 'America/Indiana/Vevay'
+                - 'America/Indiana/Vincennes'
+                - 'America/Indiana/Winamac'
+                - 'America/Inuvik'
+                - 'America/Iqaluit'
+                - 'America/Jamaica'
+                - 'America/Jujuy'
+                - 'America/Juneau'
+                - 'America/Kentucky/Louisville'
+                - 'America/Kentucky/Monticello'
+                - 'America/Knox_IN'
+                - 'America/La_Paz'
+                - 'America/Lima'
+                - 'America/Los_Angeles'
+                - 'America/Louisville'
+                - 'America/Maceio'
+                - 'America/Managua'
+                - 'America/Manaus'
+                - 'America/Marigot'
+                - 'America/Martinique'
+                - 'America/Mazatlan'
+                - 'America/Mendoza'
+                - 'America/Menominee'
+                - 'America/Merida'
+                - 'America/Mexico_City'
+                - 'America/Miquelon'
+                - 'America/Moncton'
+                - 'America/Monterrey'
+                - 'America/Montevideo'
+                - 'America/Montreal'
+                - 'America/Montserrat'
+                - 'America/Nassau'
+                - 'America/New_York'
+                - 'America/Nipigon'
+                - 'America/Nome'
+                - 'America/Noronha'
+                - 'America/North_Dakota/Center'
+                - 'America/North_Dakota/New_Salem'
+                - 'America/Panama'
+                - 'America/Pangnirtung'
+                - 'America/Paramaribo'
+                - 'America/Phoenix'
+                - 'America/Port-au-Prince'
+                - 'America/Porto_Acre'
+                - 'America/Port_of_Spain'
+                - 'America/Porto_Velho'
+                - 'America/Puerto_Rico'
+                - 'America/Rainy_River'
+                - 'America/Rankin_Inlet'
+                - 'America/Recife'
+                - 'America/Regina'
+                - 'America/Resolute'
+                - 'America/Rio_Branco'
+                - 'America/Rosario'
+                - 'America/Santarem'
+                - 'America/Santiago'
+                - 'America/Santo_Domingo'
+                - 'America/Sao_Paulo'
+                - 'America/Scoresbysund'
+                - 'America/Shiprock'
+                - 'America/St_Barthelemy'
+                - 'America/St_Johns'
+                - 'America/St_Kitts'
+                - 'America/St_Lucia'
+                - 'America/St_Thomas'
+                - 'America/St_Vincent'
+                - 'America/Swift_Current'
+                - 'America/Tegucigalpa'
+                - 'America/Thule'
+                - 'America/Thunder_Bay'
+                - 'America/Tijuana'
+                - 'America/Toronto'
+                - 'America/Tortola'
+                - 'America/Vancouver'
+                - 'America/Virgin'
+                - 'America/Whitehorse'
+                - 'America/Winnipeg'
+                - 'America/Yakutat'
+                - 'America/Yellowknife'
+                - 'Antarctica/Casey'
+                - 'Antarctica/Davis'
+                - 'Antarctica/DumontDUrville'
+                - 'Antarctica/Mawson'
+                - 'Antarctica/McMurdo'
+                - 'Antarctica/Palmer'
+                - 'Antarctica/Rothera'
+                - 'Antarctica/South_Pole'
+                - 'Antarctica/Syowa'
+                - 'Antarctica/Vostok'
+                - 'Arctic/Longyearbyen'
+                - 'Asia/Aden'
+                - 'Asia/Almaty'
+                - 'Asia/Amman'
+                - 'Asia/Anadyr'
+                - 'Asia/Aqtau'
+                - 'Asia/Aqtobe'
+                - 'Asia/Ashgabat'
+                - 'Asia/Ashkhabad'
+                - 'Asia/Baghdad'
+                - 'Asia/Bahrain'
+                - 'Asia/Baku'
+                - 'Asia/Bangkok'
+                - 'Asia/Beirut'
+                - 'Asia/Bishkek'
+                - 'Asia/Brunei'
+                - 'Asia/Calcutta'
+                - 'Asia/Choibalsan'
+                - 'Asia/Chongqing'
+                - 'Asia/Chungking'
+                - 'Asia/Colombo'
+                - 'Asia/Dacca'
+                - 'Asia/Damascus'
+                - 'Asia/Dhaka'
+                - 'Asia/Dili'
+                - 'Asia/Dubai'
+                - 'Asia/Dushanbe'
+                - 'Asia/Gaza'
+                - 'Asia/Harbin'
+                - 'Asia/Ho_Chi_Minh'
+                - 'Asia/Hong_Kong'
+                - 'Asia/Hovd'
+                - 'Asia/Irkutsk'
+                - 'Asia/Istanbul'
+                - 'Asia/Jakarta'
+                - 'Asia/Jayapura'
+                - 'Asia/Jerusalem'
+                - 'Asia/Kabul'
+                - 'Asia/Kamchatka'
+                - 'Asia/Karachi'
+                - 'Asia/Kashgar'
+                - 'Asia/Kathmandu'
+                - 'Asia/Katmandu'
+                - 'Asia/Kolkata'
+                - 'Asia/Krasnoyarsk'
+                - 'Asia/Kuala_Lumpur'
+                - 'Asia/Kuching'
+                - 'Asia/Kuwait'
+                - 'Asia/Macao'
+                - 'Asia/Macau'
+                - 'Asia/Magadan'
+                - 'Asia/Makassar'
+                - 'Asia/Manila'
+                - 'Asia/Muscat'
+                - 'Asia/Nicosia'
+                - 'Asia/Novokuznetsk'
+                - 'Asia/Novosibirsk'
+                - 'Asia/Omsk'
+                - 'Asia/Oral'
+                - 'Asia/Phnom_Penh'
+                - 'Asia/Pontianak'
+                - 'Asia/Pyongyang'
+                - 'Asia/Qatar'
+                - 'Asia/Qyzylorda'
+                - 'Asia/Rangoon'
+                - 'Asia/Riyadh'
+                - 'Asia/Riyadh87'
+                - 'Asia/Riyadh88'
+                - 'Asia/Riyadh89'
+                - 'Asia/Saigon'
+                - 'Asia/Sakhalin'
+                - 'Asia/Samarkand'
+                - 'Asia/Seoul'
+                - 'Asia/Shanghai'
+                - 'Asia/Singapore'
+                - 'Asia/Taipei'
+                - 'Asia/Tashkent'
+                - 'Asia/Tbilisi'
+                - 'Asia/Tehran'
+                - 'Asia/Tel_Aviv'
+                - 'Asia/Thimbu'
+                - 'Asia/Thimphu'
+                - 'Asia/Tokyo'
+                - 'Asia/Ujung_Pandang'
+                - 'Asia/Ulaanbaatar'
+                - 'Asia/Ulan_Bator'
+                - 'Asia/Urumqi'
+                - 'Asia/Vientiane'
+                - 'Asia/Vladivostok'
+                - 'Asia/Yakutsk'
+                - 'Asia/Yekaterinburg'
+                - 'Asia/Yerevan'
+                - 'Atlantic/Azores'
+                - 'Atlantic/Bermuda'
+                - 'Atlantic/Canary'
+                - 'Atlantic/Cape_Verde'
+                - 'Atlantic/Faeroe'
+                - 'Atlantic/Faroe'
+                - 'Atlantic/Jan_Mayen'
+                - 'Atlantic/Madeira'
+                - 'Atlantic/Reykjavik'
+                - 'Atlantic/South_Georgia'
+                - 'Atlantic/Stanley'
+                - 'Atlantic/St_Helena'
+                - 'Australia/ACT'
+                - 'Australia/Adelaide'
+                - 'Australia/Brisbane'
+                - 'Australia/Broken_Hill'
+                - 'Australia/Canberra'
+                - 'Australia/Currie'
+                - 'Australia/Darwin'
+                - 'Australia/Eucla'
+                - 'Australia/Hobart'
+                - 'Australia/LHI'
+                - 'Australia/Lindeman'
+                - 'Australia/Lord_Howe'
+                - 'Australia/Melbourne'
+                - 'Australia/North'
+                - 'Australia/NSW'
+                - 'Australia/Perth'
+                - 'Australia/Queensland'
+                - 'Australia/South'
+                - 'Australia/Sydney'
+                - 'Australia/Tasmania'
+                - 'Australia/Victoria'
+                - 'Australia/West'
+                - 'Australia/Yancowinna'
+                - 'Brazil/Acre'
+                - 'Brazil/DeNoronha'
+                - 'Brazil/East'
+                - 'Brazil/West'
+                - 'Canada/Atlantic'
+                - 'Canada/Central'
+                - 'Canada/Eastern'
+                - 'Canada/East-Saskatchewan'
+                - 'Canada/Mountain'
+                - 'Canada/Newfoundland'
+                - 'Canada/Pacific'
+                - 'Canada/Saskatchewan'
+                - 'Canada/Yukon'
+                - 'CET'
+                - 'Chile/Continental'
+                - 'Chile/EasterIsland'
+                - 'CST6CDT'
+                - 'Cuba'
+                - 'EET'
+                - 'Egypt'
+                - 'Eire'
+                - 'EST'
+                - 'EST5EDT'
+                - 'Etc/GMT'
+                - 'Etc/GMT0'
+                - 'Etc/GMT-0'
+                - 'Etc/GMT+0'
+                - 'Etc/GMT-1'
+                - 'Etc/GMT+1'
+                - 'Etc/GMT-10'
+                - 'Etc/GMT+10'
+                - 'Etc/GMT-11'
+                - 'Etc/GMT+11'
+                - 'Etc/GMT-12'
+                - 'Etc/GMT+12'
+                - 'Etc/GMT-13'
+                - 'Etc/GMT-14'
+                - 'Etc/GMT-2'
+                - 'Etc/GMT+2'
+                - 'Etc/GMT-3'
+                - 'Etc/GMT+3'
+                - 'Etc/GMT-4'
+                - 'Etc/GMT+4'
+                - 'Etc/GMT-5'
+                - 'Etc/GMT+5'
+                - 'Etc/GMT-6'
+                - 'Etc/GMT+6'
+                - 'Etc/GMT-7'
+                - 'Etc/GMT+7'
+                - 'Etc/GMT-8'
+                - 'Etc/GMT+8'
+                - 'Etc/GMT-9'
+                - 'Etc/GMT+9'
+                - 'Etc/Greenwich'
+                - 'Etc/UCT'
+                - 'Etc/Universal'
+                - 'Etc/UTC'
+                - 'Etc/Zulu'
+                - 'Europe/Amsterdam'
+                - 'Europe/Andorra'
+                - 'Europe/Athens'
+                - 'Europe/Belfast'
+                - 'Europe/Belgrade'
+                - 'Europe/Berlin'
+                - 'Europe/Bratislava'
+                - 'Europe/Brussels'
+                - 'Europe/Bucharest'
+                - 'Europe/Budapest'
+                - 'Europe/Chisinau'
+                - 'Europe/Copenhagen'
+                - 'Europe/Dublin'
+                - 'Europe/Gibraltar'
+                - 'Europe/Guernsey'
+                - 'Europe/Helsinki'
+                - 'Europe/Isle_of_Man'
+                - 'Europe/Istanbul'
+                - 'Europe/Jersey'
+                - 'Europe/Kaliningrad'
+                - 'Europe/Kiev'
+                - 'Europe/Lisbon'
+                - 'Europe/Ljubljana'
+                - 'Europe/London'
+                - 'Europe/Luxembourg'
+                - 'Europe/Madrid'
+                - 'Europe/Malta'
+                - 'Europe/Mariehamn'
+                - 'Europe/Minsk'
+                - 'Europe/Monaco'
+                - 'Europe/Moscow'
+                - 'Europe/Nicosia'
+                - 'Europe/Oslo'
+                - 'Europe/Paris'
+                - 'Europe/Podgorica'
+                - 'Europe/Prague'
+                - 'Europe/Riga'
+                - 'Europe/Rome'
+                - 'Europe/Samara'
+                - 'Europe/San_Marino'
+                - 'Europe/Sarajevo'
+                - 'Europe/Simferopol'
+                - 'Europe/Skopje'
+                - 'Europe/Sofia'
+                - 'Europe/Stockholm'
+                - 'Europe/Tallinn'
+                - 'Europe/Tirane'
+                - 'Europe/Tiraspol'
+                - 'Europe/Uzhgorod'
+                - 'Europe/Vaduz'
+                - 'Europe/Vatican'
+                - 'Europe/Vienna'
+                - 'Europe/Vilnius'
+                - 'Europe/Volgograd'
+                - 'Europe/Warsaw'
+                - 'Europe/Zagreb'
+                - 'Europe/Zaporozhye'
+                - 'Europe/Zurich'
+                - 'Factory'
+                - 'GB'
+                - 'GB-Eire'
+                - 'GMT'
+                - 'GMT0'
+                - 'GMT-0'
+                - 'GMT+0'
+                - 'Greenwich'
+                - 'Hongkong'
+                - 'HST'
+                - 'Iceland'
+                - 'Indian/Antananarivo'
+                - 'Indian/Chagos'
+                - 'Indian/Christmas'
+                - 'Indian/Cocos'
+                - 'Indian/Comoro'
+                - 'Indian/Kerguelen'
+                - 'Indian/Mahe'
+                - 'Indian/Maldives'
+                - 'Indian/Mauritius'
+                - 'Indian/Mayotte'
+                - 'Indian/Reunion'
+                - 'Iran'
+                - 'Israel'
+                - 'Jamaica'
+                - 'Japan'
+                - 'Kwajalein'
+                - 'Libya'
+                - 'MET'
+                - 'Mexico/BajaNorte'
+                - 'Mexico/BajaSur'
+                - 'Mexico/General'
+                - 'Mideast/Riyadh87'
+                - 'Mideast/Riyadh88'
+                - 'Mideast/Riyadh89'
+                - 'MST'
+                - 'MST7MDT'
+                - 'Navajo'
+                - 'NZ'
+                - 'NZ-CHAT'
+                - 'Pacific/Apia'
+                - 'Pacific/Auckland'
+                - 'Pacific/Chatham'
+                - 'Pacific/Easter'
+                - 'Pacific/Efate'
+                - 'Pacific/Enderbury'
+                - 'Pacific/Fakaofo'
+                - 'Pacific/Fiji'
+                - 'Pacific/Funafuti'
+                - 'Pacific/Galapagos'
+                - 'Pacific/Gambier'
+                - 'Pacific/Guadalcanal'
+                - 'Pacific/Guam'
+                - 'Pacific/Honolulu'
+                - 'Pacific/Johnston'
+                - 'Pacific/Kiritimati'
+                - 'Pacific/Kosrae'
+                - 'Pacific/Kwajalein'
+                - 'Pacific/Majuro'
+                - 'Pacific/Marquesas'
+                - 'Pacific/Midway'
+                - 'Pacific/Nauru'
+                - 'Pacific/Niue'
+                - 'Pacific/Norfolk'
+                - 'Pacific/Noumea'
+                - 'Pacific/Pago_Pago'
+                - 'Pacific/Palau'
+                - 'Pacific/Pitcairn'
+                - 'Pacific/Ponape'
+                - 'Pacific/Port_Moresby'
+                - 'Pacific/Rarotonga'
+                - 'Pacific/Saipan'
+                - 'Pacific/Samoa'
+                - 'Pacific/Tahiti'
+                - 'Pacific/Tarawa'
+                - 'Pacific/Tongatapu'
+                - 'Pacific/Truk'
+                - 'Pacific/Wake'
+                - 'Pacific/Wallis'
+                - 'Pacific/Yap'
+                - 'Poland'
+                - 'Portugal'
+                - 'PRC'
+                - 'PST8PDT'
+                - 'ROC'
+                - 'ROK'
+                - 'Singapore'
+                - 'Turkey'
+                - 'UCT'
+                - 'Universal'
+                - 'US/Alaska'
+                - 'US/Aleutian'
+                - 'US/Arizona'
+                - 'US/Central'
+                - 'US/Eastern'
+                - 'US/East-Indiana'
+                - 'US/Hawaii'
+                - 'US/Indiana-Starke'
+                - 'US/Michigan'
+                - 'US/Mountain'
+                - 'US/Pacific'
+                - 'US/Samoa'
+                - 'UTC'
+                - 'WET'
+                - 'W-SU'
+                - 'Zulu'
+            spec:
+              values:
+              - value: 'Africa/Abidjan'
+              - value: 'Africa/Accra'
+              - value: 'Africa/Addis_Ababa'
+              - value: 'Africa/Algiers'
+              - value: 'Africa/Asmara'
+              - value: 'Africa/Asmera'
+              - value: 'Africa/Bamako'
+              - value: 'Africa/Bangui'
+              - value: 'Africa/Banjul'
+              - value: 'Africa/Bissau'
+              - value: 'Africa/Blantyre'
+              - value: 'Africa/Brazzaville'
+              - value: 'Africa/Bujumbura'
+              - value: 'Africa/Cairo'
+              - value: 'Africa/Casablanca'
+              - value: 'Africa/Ceuta'
+              - value: 'Africa/Conakry'
+              - value: 'Africa/Dakar'
+              - value: 'Africa/Dar_es_Salaam'
+              - value: 'Africa/Djibouti'
+              - value: 'Africa/Douala'
+              - value: 'Africa/El_Aaiun'
+              - value: 'Africa/Freetown'
+              - value: 'Africa/Gaborone'
+              - value: 'Africa/Harare'
+              - value: 'Africa/Johannesburg'
+              - value: 'Africa/Kampala'
+              - value: 'Africa/Khartoum'
+              - value: 'Africa/Kigali'
+              - value: 'Africa/Kinshasa'
+              - value: 'Africa/Lagos'
+              - value: 'Africa/Libreville'
+              - value: 'Africa/Lome'
+              - value: 'Africa/Luanda'
+              - value: 'Africa/Lubumbashi'
+              - value: 'Africa/Lusaka'
+              - value: 'Africa/Malabo'
+              - value: 'Africa/Maputo'
+              - value: 'Africa/Maseru'
+              - value: 'Africa/Mbabane'
+              - value: 'Africa/Mogadishu'
+              - value: 'Africa/Monrovia'
+              - value: 'Africa/Nairobi'
+              - value: 'Africa/Ndjamena'
+              - value: 'Africa/Niamey'
+              - value: 'Africa/Nouakchott'
+              - value: 'Africa/Ouagadougou'
+              - value: 'Africa/Porto-Novo'
+              - value: 'Africa/Sao_Tome'
+              - value: 'Africa/Timbuktu'
+              - value: 'Africa/Tripoli'
+              - value: 'Africa/Tunis'
+              - value: 'Africa/Windhoek'
+              - value: 'America/Adak'
+              - value: 'America/Anchorage'
+              - value: 'America/Anguilla'
+              - value: 'America/Antigua'
+              - value: 'America/Araguaina'
+              - value: 'America/Argentina/Buenos_Aires'
+              - value: 'America/Argentina/Catamarca'
+              - value: 'America/Argentina/ComodRivadavia'
+              - value: 'America/Argentina/Cordoba'
+              - value: 'America/Argentina/Jujuy'
+              - value: 'America/Argentina/La_Rioja'
+              - value: 'America/Argentina/Mendoza'
+              - value: 'America/Argentina/Rio_Gallegos'
+              - value: 'America/Argentina/Salta'
+              - value: 'America/Argentina/San_Juan'
+              - value: 'America/Argentina/San_Luis'
+              - value: 'America/Argentina/Tucuman'
+              - value: 'America/Argentina/Ushuaia'
+              - value: 'America/Aruba'
+              - value: 'America/Asuncion'
+              - value: 'America/Atikokan'
+              - value: 'America/Atka'
+              - value: 'America/Bahia'
+              - value: 'America/Barbados'
+              - value: 'America/Belem'
+              - value: 'America/Belize'
+              - value: 'America/Blanc-Sablon'
+              - value: 'America/Boa_Vista'
+              - value: 'America/Bogota'
+              - value: 'America/Boise'
+              - value: 'America/Buenos_Aires'
+              - value: 'America/Cambridge_Bay'
+              - value: 'America/Campo_Grande'
+              - value: 'America/Cancun'
+              - value: 'America/Caracas'
+              - value: 'America/Catamarca'
+              - value: 'America/Cayenne'
+              - value: 'America/Cayman'
+              - value: 'America/Chicago'
+              - value: 'America/Chihuahua'
+              - value: 'America/Coral_Harbour'
+              - value: 'America/Cordoba'
+              - value: 'America/Costa_Rica'
+              - value: 'America/Cuiaba'
+              - value: 'America/Curacao'
+              - value: 'America/Danmarkshavn'
+              - value: 'America/Dawson'
+              - value: 'America/Dawson_Creek'
+              - value: 'America/Denver'
+              - value: 'America/Detroit'
+              - value: 'America/Dominica'
+              - value: 'America/Edmonton'
+              - value: 'America/Eirunepe'
+              - value: 'America/El_Salvador'
+              - value: 'America/Ensenada'
+              - value: 'America/Fortaleza'
+              - value: 'America/Fort_Wayne'
+              - value: 'America/Glace_Bay'
+              - value: 'America/Godthab'
+              - value: 'America/Goose_Bay'
+              - value: 'America/Grand_Turk'
+              - value: 'America/Grenada'
+              - value: 'America/Guadeloupe'
+              - value: 'America/Guatemala'
+              - value: 'America/Guayaquil'
+              - value: 'America/Guyana'
+              - value: 'America/Halifax'
+              - value: 'America/Havana'
+              - value: 'America/Hermosillo'
+              - value: 'America/Indiana/Indianapolis'
+              - value: 'America/Indiana/Knox'
+              - value: 'America/Indiana/Marengo'
+              - value: 'America/Indiana/Petersburg'
+              - value: 'America/Indianapolis'
+              - value: 'America/Indiana/Tell_City'
+              - value: 'America/Indiana/Vevay'
+              - value: 'America/Indiana/Vincennes'
+              - value: 'America/Indiana/Winamac'
+              - value: 'America/Inuvik'
+              - value: 'America/Iqaluit'
+              - value: 'America/Jamaica'
+              - value: 'America/Jujuy'
+              - value: 'America/Juneau'
+              - value: 'America/Kentucky/Louisville'
+              - value: 'America/Kentucky/Monticello'
+              - value: 'America/Knox_IN'
+              - value: 'America/La_Paz'
+              - value: 'America/Lima'
+              - value: 'America/Los_Angeles'
+              - value: 'America/Louisville'
+              - value: 'America/Maceio'
+              - value: 'America/Managua'
+              - value: 'America/Manaus'
+              - value: 'America/Marigot'
+              - value: 'America/Martinique'
+              - value: 'America/Mazatlan'
+              - value: 'America/Mendoza'
+              - value: 'America/Menominee'
+              - value: 'America/Merida'
+              - value: 'America/Mexico_City'
+              - value: 'America/Miquelon'
+              - value: 'America/Moncton'
+              - value: 'America/Monterrey'
+              - value: 'America/Montevideo'
+              - value: 'America/Montreal'
+              - value: 'America/Montserrat'
+              - value: 'America/Nassau'
+              - value: 'America/New_York'
+              - value: 'America/Nipigon'
+              - value: 'America/Nome'
+              - value: 'America/Noronha'
+              - value: 'America/North_Dakota/Center'
+              - value: 'America/North_Dakota/New_Salem'
+              - value: 'America/Panama'
+              - value: 'America/Pangnirtung'
+              - value: 'America/Paramaribo'
+              - value: 'America/Phoenix'
+              - value: 'America/Port-au-Prince'
+              - value: 'America/Porto_Acre'
+              - value: 'America/Port_of_Spain'
+              - value: 'America/Porto_Velho'
+              - value: 'America/Puerto_Rico'
+              - value: 'America/Rainy_River'
+              - value: 'America/Rankin_Inlet'
+              - value: 'America/Recife'
+              - value: 'America/Regina'
+              - value: 'America/Resolute'
+              - value: 'America/Rio_Branco'
+              - value: 'America/Rosario'
+              - value: 'America/Santarem'
+              - value: 'America/Santiago'
+              - value: 'America/Santo_Domingo'
+              - value: 'America/Sao_Paulo'
+              - value: 'America/Scoresbysund'
+              - value: 'America/Shiprock'
+              - value: 'America/St_Barthelemy'
+              - value: 'America/St_Johns'
+              - value: 'America/St_Kitts'
+              - value: 'America/St_Lucia'
+              - value: 'America/St_Thomas'
+              - value: 'America/St_Vincent'
+              - value: 'America/Swift_Current'
+              - value: 'America/Tegucigalpa'
+              - value: 'America/Thule'
+              - value: 'America/Thunder_Bay'
+              - value: 'America/Tijuana'
+              - value: 'America/Toronto'
+              - value: 'America/Tortola'
+              - value: 'America/Vancouver'
+              - value: 'America/Virgin'
+              - value: 'America/Whitehorse'
+              - value: 'America/Winnipeg'
+              - value: 'America/Yakutat'
+              - value: 'America/Yellowknife'
+              - value: 'Antarctica/Casey'
+              - value: 'Antarctica/Davis'
+              - value: 'Antarctica/DumontDUrville'
+              - value: 'Antarctica/Mawson'
+              - value: 'Antarctica/McMurdo'
+              - value: 'Antarctica/Palmer'
+              - value: 'Antarctica/Rothera'
+              - value: 'Antarctica/South_Pole'
+              - value: 'Antarctica/Syowa'
+              - value: 'Antarctica/Vostok'
+              - value: 'Arctic/Longyearbyen'
+              - value: 'Asia/Aden'
+              - value: 'Asia/Almaty'
+              - value: 'Asia/Amman'
+              - value: 'Asia/Anadyr'
+              - value: 'Asia/Aqtau'
+              - value: 'Asia/Aqtobe'
+              - value: 'Asia/Ashgabat'
+              - value: 'Asia/Ashkhabad'
+              - value: 'Asia/Baghdad'
+              - value: 'Asia/Bahrain'
+              - value: 'Asia/Baku'
+              - value: 'Asia/Bangkok'
+              - value: 'Asia/Beirut'
+              - value: 'Asia/Bishkek'
+              - value: 'Asia/Brunei'
+              - value: 'Asia/Calcutta'
+              - value: 'Asia/Choibalsan'
+              - value: 'Asia/Chongqing'
+              - value: 'Asia/Chungking'
+              - value: 'Asia/Colombo'
+              - value: 'Asia/Dacca'
+              - value: 'Asia/Damascus'
+              - value: 'Asia/Dhaka'
+              - value: 'Asia/Dili'
+              - value: 'Asia/Dubai'
+              - value: 'Asia/Dushanbe'
+              - value: 'Asia/Gaza'
+              - value: 'Asia/Harbin'
+              - value: 'Asia/Ho_Chi_Minh'
+              - value: 'Asia/Hong_Kong'
+              - value: 'Asia/Hovd'
+              - value: 'Asia/Irkutsk'
+              - value: 'Asia/Istanbul'
+              - value: 'Asia/Jakarta'
+              - value: 'Asia/Jayapura'
+              - value: 'Asia/Jerusalem'
+              - value: 'Asia/Kabul'
+              - value: 'Asia/Kamchatka'
+              - value: 'Asia/Karachi'
+              - value: 'Asia/Kashgar'
+              - value: 'Asia/Kathmandu'
+              - value: 'Asia/Katmandu'
+              - value: 'Asia/Kolkata'
+              - value: 'Asia/Krasnoyarsk'
+              - value: 'Asia/Kuala_Lumpur'
+              - value: 'Asia/Kuching'
+              - value: 'Asia/Kuwait'
+              - value: 'Asia/Macao'
+              - value: 'Asia/Macau'
+              - value: 'Asia/Magadan'
+              - value: 'Asia/Makassar'
+              - value: 'Asia/Manila'
+              - value: 'Asia/Muscat'
+              - value: 'Asia/Nicosia'
+              - value: 'Asia/Novokuznetsk'
+              - value: 'Asia/Novosibirsk'
+              - value: 'Asia/Omsk'
+              - value: 'Asia/Oral'
+              - value: 'Asia/Phnom_Penh'
+              - value: 'Asia/Pontianak'
+              - value: 'Asia/Pyongyang'
+              - value: 'Asia/Qatar'
+              - value: 'Asia/Qyzylorda'
+              - value: 'Asia/Rangoon'
+              - value: 'Asia/Riyadh'
+              - value: 'Asia/Riyadh87'
+              - value: 'Asia/Riyadh88'
+              - value: 'Asia/Riyadh89'
+              - value: 'Asia/Saigon'
+              - value: 'Asia/Sakhalin'
+              - value: 'Asia/Samarkand'
+              - value: 'Asia/Seoul'
+              - value: 'Asia/Shanghai'
+              - value: 'Asia/Singapore'
+              - value: 'Asia/Taipei'
+              - value: 'Asia/Tashkent'
+              - value: 'Asia/Tbilisi'
+              - value: 'Asia/Tehran'
+              - value: 'Asia/Tel_Aviv'
+              - value: 'Asia/Thimbu'
+              - value: 'Asia/Thimphu'
+              - value: 'Asia/Tokyo'
+              - value: 'Asia/Ujung_Pandang'
+              - value: 'Asia/Ulaanbaatar'
+              - value: 'Asia/Ulan_Bator'
+              - value: 'Asia/Urumqi'
+              - value: 'Asia/Vientiane'
+              - value: 'Asia/Vladivostok'
+              - value: 'Asia/Yakutsk'
+              - value: 'Asia/Yekaterinburg'
+              - value: 'Asia/Yerevan'
+              - value: 'Atlantic/Azores'
+              - value: 'Atlantic/Bermuda'
+              - value: 'Atlantic/Canary'
+              - value: 'Atlantic/Cape_Verde'
+              - value: 'Atlantic/Faeroe'
+              - value: 'Atlantic/Faroe'
+              - value: 'Atlantic/Jan_Mayen'
+              - value: 'Atlantic/Madeira'
+              - value: 'Atlantic/Reykjavik'
+              - value: 'Atlantic/South_Georgia'
+              - value: 'Atlantic/Stanley'
+              - value: 'Atlantic/St_Helena'
+              - value: 'Australia/ACT'
+              - value: 'Australia/Adelaide'
+              - value: 'Australia/Brisbane'
+              - value: 'Australia/Broken_Hill'
+              - value: 'Australia/Canberra'
+              - value: 'Australia/Currie'
+              - value: 'Australia/Darwin'
+              - value: 'Australia/Eucla'
+              - value: 'Australia/Hobart'
+              - value: 'Australia/LHI'
+              - value: 'Australia/Lindeman'
+              - value: 'Australia/Lord_Howe'
+              - value: 'Australia/Melbourne'
+              - value: 'Australia/North'
+              - value: 'Australia/NSW'
+              - value: 'Australia/Perth'
+              - value: 'Australia/Queensland'
+              - value: 'Australia/South'
+              - value: 'Australia/Sydney'
+              - value: 'Australia/Tasmania'
+              - value: 'Australia/Victoria'
+              - value: 'Australia/West'
+              - value: 'Australia/Yancowinna'
+              - value: 'Brazil/Acre'
+              - value: 'Brazil/DeNoronha'
+              - value: 'Brazil/East'
+              - value: 'Brazil/West'
+              - value: 'Canada/Atlantic'
+              - value: 'Canada/Central'
+              - value: 'Canada/Eastern'
+              - value: 'Canada/East-Saskatchewan'
+              - value: 'Canada/Mountain'
+              - value: 'Canada/Newfoundland'
+              - value: 'Canada/Pacific'
+              - value: 'Canada/Saskatchewan'
+              - value: 'Canada/Yukon'
+              - value: 'CET'
+              - value: 'Chile/Continental'
+              - value: 'Chile/EasterIsland'
+              - value: 'CST6CDT'
+              - value: 'Cuba'
+              - value: 'EET'
+              - value: 'Egypt'
+              - value: 'Eire'
+              - value: 'EST'
+              - value: 'EST5EDT'
+              - value: 'Etc/GMT'
+              - value: 'Etc/GMT0'
+              - value: 'Etc/GMT-0'
+              - value: 'Etc/GMT+0'
+              - value: 'Etc/GMT-1'
+              - value: 'Etc/GMT+1'
+              - value: 'Etc/GMT-10'
+              - value: 'Etc/GMT+10'
+              - value: 'Etc/GMT-11'
+              - value: 'Etc/GMT+11'
+              - value: 'Etc/GMT-12'
+              - value: 'Etc/GMT+12'
+              - value: 'Etc/GMT-13'
+              - value: 'Etc/GMT-14'
+              - value: 'Etc/GMT-2'
+              - value: 'Etc/GMT+2'
+              - value: 'Etc/GMT-3'
+              - value: 'Etc/GMT+3'
+              - value: 'Etc/GMT-4'
+              - value: 'Etc/GMT+4'
+              - value: 'Etc/GMT-5'
+              - value: 'Etc/GMT+5'
+              - value: 'Etc/GMT-6'
+              - value: 'Etc/GMT+6'
+              - value: 'Etc/GMT-7'
+              - value: 'Etc/GMT+7'
+              - value: 'Etc/GMT-8'
+              - value: 'Etc/GMT+8'
+              - value: 'Etc/GMT-9'
+              - value: 'Etc/GMT+9'
+              - value: 'Etc/Greenwich'
+              - value: 'Etc/UCT'
+              - value: 'Etc/Universal'
+              - value: 'Etc/UTC'
+              - value: 'Etc/Zulu'
+              - value: 'Europe/Amsterdam'
+              - value: 'Europe/Andorra'
+              - value: 'Europe/Athens'
+              - value: 'Europe/Belfast'
+              - value: 'Europe/Belgrade'
+              - value: 'Europe/Berlin'
+              - value: 'Europe/Bratislava'
+              - value: 'Europe/Brussels'
+              - value: 'Europe/Bucharest'
+              - value: 'Europe/Budapest'
+              - value: 'Europe/Chisinau'
+              - value: 'Europe/Copenhagen'
+              - value: 'Europe/Dublin'
+              - value: 'Europe/Gibraltar'
+              - value: 'Europe/Guernsey'
+              - value: 'Europe/Helsinki'
+              - value: 'Europe/Isle_of_Man'
+              - value: 'Europe/Istanbul'
+              - value: 'Europe/Jersey'
+              - value: 'Europe/Kaliningrad'
+              - value: 'Europe/Kiev'
+              - value: 'Europe/Lisbon'
+              - value: 'Europe/Ljubljana'
+              - value: 'Europe/London'
+              - value: 'Europe/Luxembourg'
+              - value: 'Europe/Madrid'
+              - value: 'Europe/Malta'
+              - value: 'Europe/Mariehamn'
+              - value: 'Europe/Minsk'
+              - value: 'Europe/Monaco'
+              - value: 'Europe/Moscow'
+              - value: 'Europe/Nicosia'
+              - value: 'Europe/Oslo'
+              - value: 'Europe/Paris'
+              - value: 'Europe/Podgorica'
+              - value: 'Europe/Prague'
+              - value: 'Europe/Riga'
+              - value: 'Europe/Rome'
+              - value: 'Europe/Samara'
+              - value: 'Europe/San_Marino'
+              - value: 'Europe/Sarajevo'
+              - value: 'Europe/Simferopol'
+              - value: 'Europe/Skopje'
+              - value: 'Europe/Sofia'
+              - value: 'Europe/Stockholm'
+              - value: 'Europe/Tallinn'
+              - value: 'Europe/Tirane'
+              - value: 'Europe/Tiraspol'
+              - value: 'Europe/Uzhgorod'
+              - value: 'Europe/Vaduz'
+              - value: 'Europe/Vatican'
+              - value: 'Europe/Vienna'
+              - value: 'Europe/Vilnius'
+              - value: 'Europe/Volgograd'
+              - value: 'Europe/Warsaw'
+              - value: 'Europe/Zagreb'
+              - value: 'Europe/Zaporozhye'
+              - value: 'Europe/Zurich'
+              - value: 'Factory'
+              - value: 'GB'
+              - value: 'GB-Eire'
+              - value: 'GMT'
+              - value: 'GMT0'
+              - value: 'GMT-0'
+              - value: 'GMT+0'
+              - value: 'Greenwich'
+              - value: 'Hongkong'
+              - value: 'HST'
+              - value: 'Iceland'
+              - value: 'Indian/Antananarivo'
+              - value: 'Indian/Chagos'
+              - value: 'Indian/Christmas'
+              - value: 'Indian/Cocos'
+              - value: 'Indian/Comoro'
+              - value: 'Indian/Kerguelen'
+              - value: 'Indian/Mahe'
+              - value: 'Indian/Maldives'
+              - value: 'Indian/Mauritius'
+              - value: 'Indian/Mayotte'
+              - value: 'Indian/Reunion'
+              - value: 'Iran'
+              - value: 'Israel'
+              - value: 'Jamaica'
+              - value: 'Japan'
+              - value: 'Kwajalein'
+              - value: 'Libya'
+              - value: 'MET'
+              - value: 'Mexico/BajaNorte'
+              - value: 'Mexico/BajaSur'
+              - value: 'Mexico/General'
+              - value: 'Mideast/Riyadh87'
+              - value: 'Mideast/Riyadh88'
+              - value: 'Mideast/Riyadh89'
+              - value: 'MST'
+              - value: 'MST7MDT'
+              - value: 'Navajo'
+              - value: 'NZ'
+              - value: 'NZ-CHAT'
+              - value: 'Pacific/Apia'
+              - value: 'Pacific/Auckland'
+              - value: 'Pacific/Chatham'
+              - value: 'Pacific/Easter'
+              - value: 'Pacific/Efate'
+              - value: 'Pacific/Enderbury'
+              - value: 'Pacific/Fakaofo'
+              - value: 'Pacific/Fiji'
+              - value: 'Pacific/Funafuti'
+              - value: 'Pacific/Galapagos'
+              - value: 'Pacific/Gambier'
+              - value: 'Pacific/Guadalcanal'
+              - value: 'Pacific/Guam'
+              - value: 'Pacific/Honolulu'
+              - value: 'Pacific/Johnston'
+              - value: 'Pacific/Kiritimati'
+              - value: 'Pacific/Kosrae'
+              - value: 'Pacific/Kwajalein'
+              - value: 'Pacific/Majuro'
+              - value: 'Pacific/Marquesas'
+              - value: 'Pacific/Midway'
+              - value: 'Pacific/Nauru'
+              - value: 'Pacific/Niue'
+              - value: 'Pacific/Norfolk'
+              - value: 'Pacific/Noumea'
+              - value: 'Pacific/Pago_Pago'
+              - value: 'Pacific/Palau'
+              - value: 'Pacific/Pitcairn'
+              - value: 'Pacific/Ponape'
+              - value: 'Pacific/Port_Moresby'
+              - value: 'Pacific/Rarotonga'
+              - value: 'Pacific/Saipan'
+              - value: 'Pacific/Samoa'
+              - value: 'Pacific/Tahiti'
+              - value: 'Pacific/Tarawa'
+              - value: 'Pacific/Tongatapu'
+              - value: 'Pacific/Truk'
+              - value: 'Pacific/Wake'
+              - value: 'Pacific/Wallis'
+              - value: 'Pacific/Yap'
+              - value: 'Poland'
+              - value: 'Portugal'
+              - value: 'PRC'
+              - value: 'PST8PDT'
+              - value: 'ROC'
+              - value: 'ROK'
+              - value: 'Singapore'
+              - value: 'Turkey'
+              - value: 'UCT'
+              - value: 'Universal'
+              - value: 'US/Alaska'
+              - value: 'US/Aleutian'
+              - value: 'US/Arizona'
+              - value: 'US/Central'
+              - value: 'US/Eastern'
+              - value: 'US/East-Indiana'
+              - value: 'US/Hawaii'
+              - value: 'US/Indiana-Starke'
+              - value: 'US/Michigan'
+              - value: 'US/Mountain'
+              - value: 'US/Pacific'
+              - value: 'US/Samoa'
+              - value: 'UTC'
+              - value: 'WET'
+              - value: 'W-SU'
+              - value: 'Zulu'
+            description: ''
+            required: false
+          - name: geo-location
+            type: object
+            profiles:
+            - xpath:
+              - geo-location
+            validators: []
+            spec:
+              params:
+              - name: latitude
+                type: string
+                profiles:
+                - xpath:
+                  - latitude
+                validators: []
+                spec: {}
+                description: 'latitude coordinate'
+                required: false
+              - name: longitude
+                type: string
+                profiles:
+                - xpath:
+                  - longitude
+                validators: []
+                spec: {}
+                description: 'longitude coordinate'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          - name: permitted-ip
+            type: list
+            profiles:
+            - xpath:
+              - permitted-ip
+              - entry
+              type: entry
+            validators: []
+            spec:
+              type: object
+              items:
+                type: object
+                spec:
+                  params: []
+                  variants: []
+            description: ''
+            required: false
+          - name: eth2
+            type: object
+            profiles:
+            - xpath:
+              - eth2
+            validators: []
+            spec:
+              params:
+              - name: speed-duplex
+                type: enum
+                profiles:
+                - xpath:
+                  - speed-duplex
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'auto-negotiate'
+                    - '10Mbps-half-duplex'
+                    - '10Mbps-full-duplex'
+                    - '100Mbps-half-duplex'
+                    - '100Mbps-full-duplex'
+                    - '1Gbps-half-duplex'
+                    - '1Gbps-full-duplex'
+                spec:
+                  values:
+                  - value: 'auto-negotiate'
+                  - value: '10Mbps-half-duplex'
+                  - value: '10Mbps-full-duplex'
+                  - value: '100Mbps-half-duplex'
+                  - value: '100Mbps-full-duplex'
+                  - value: '1Gbps-half-duplex'
+                  - value: '1Gbps-full-duplex'
+                description: 'Speed and duplex for the interface'
+                required: false
+              - name: ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ip-address
+                validators: []
+                spec: {}
+                description: 'IP address for the interface'
+                required: false
+              - name: netmask
+                type: string
+                profiles:
+                - xpath:
+                  - netmask
+                validators: []
+                spec: {}
+                description: 'IP netmask for the interface'
+                required: false
+              - name: default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - default-gateway
+                validators: []
+                spec: {}
+                description: 'Default gateway'
+                required: false
+              - name: type
+                type: object
+                profiles:
+                - xpath:
+                  - type
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: static
+                    type: object
+                    profiles:
+                    - xpath:
+                      - static
+                    validators: []
+                    spec: {}
+                    description: 'Static IP-address/Netmask'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: dhcp-client
+                    type: object
+                    profiles:
+                    - xpath:
+                      - dhcp-client
+                    validators: []
+                    spec: {}
+                    description: 'DHCP client option'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Static/DHCP ip-allocation'
+                required: false
+              - name: public-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - public-ip-address
+                validators: []
+                spec: {}
+                description: 'Public IP address for the interface'
+                required: false
+              - name: ipv6-address
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-address
+                validators: []
+                spec: {}
+                description: 'IPv6 address for the interface'
+                required: false
+              - name: ipv6-default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-default-gateway
+                validators: []
+                spec: {}
+                description: 'IPv6 Default gateway'
+                required: false
+              - name: mtu
+                type: int64
+                profiles:
+                - xpath:
+                  - mtu
+                validators:
+                - type: length
+                  spec:
+                    min: 576
+                    max: 1500
+                spec: {}
+                description: 'Maximum Transmission Unit for the interface'
+                required: false
+              - name: service
+                type: object
+                profiles:
+                - xpath:
+                  - service
+                validators: []
+                spec:
+                  params:
+                  - name: disable-icmp
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-icmp
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-ssh
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-ssh
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-log-collection
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-log-collection
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-collector-group-communication
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-collector-group-communication
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-syslog-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-syslog-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-telemetry-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-telemetry-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              - name: permitted-ip
+                type: list
+                profiles:
+                - xpath:
+                  - permitted-ip
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params: []
+                      variants: []
+                description: ''
+                required: false
+              variants: []
+            description: 'Configure eth2 interface'
+            required: false
+          - name: eth3
+            type: object
+            profiles:
+            - xpath:
+              - eth3
+            validators: []
+            spec:
+              params:
+              - name: speed-duplex
+                type: enum
+                profiles:
+                - xpath:
+                  - speed-duplex
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'auto-negotiate'
+                    - '10Mbps-half-duplex'
+                    - '10Mbps-full-duplex'
+                    - '100Mbps-half-duplex'
+                    - '100Mbps-full-duplex'
+                    - '1Gbps-half-duplex'
+                    - '1Gbps-full-duplex'
+                spec:
+                  values:
+                  - value: 'auto-negotiate'
+                  - value: '10Mbps-half-duplex'
+                  - value: '10Mbps-full-duplex'
+                  - value: '100Mbps-half-duplex'
+                  - value: '100Mbps-full-duplex'
+                  - value: '1Gbps-half-duplex'
+                  - value: '1Gbps-full-duplex'
+                description: 'Speed and duplex for the interface'
+                required: false
+              - name: ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ip-address
+                validators: []
+                spec: {}
+                description: 'IP address for the interface'
+                required: false
+              - name: netmask
+                type: string
+                profiles:
+                - xpath:
+                  - netmask
+                validators: []
+                spec: {}
+                description: 'IP netmask for the interface'
+                required: false
+              - name: default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - default-gateway
+                validators: []
+                spec: {}
+                description: 'Default gateway'
+                required: false
+              - name: type
+                type: object
+                profiles:
+                - xpath:
+                  - type
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: static
+                    type: object
+                    profiles:
+                    - xpath:
+                      - static
+                    validators: []
+                    spec: {}
+                    description: 'Static IP-address/Netmask'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: dhcp-client
+                    type: object
+                    profiles:
+                    - xpath:
+                      - dhcp-client
+                    validators: []
+                    spec: {}
+                    description: 'DHCP client option'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Static/DHCP ip-allocation'
+                required: false
+              - name: public-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - public-ip-address
+                validators: []
+                spec: {}
+                description: 'Public IP address for the interface'
+                required: false
+              - name: ipv6-address
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-address
+                validators: []
+                spec: {}
+                description: 'IPv6 address for the interface'
+                required: false
+              - name: ipv6-default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-default-gateway
+                validators: []
+                spec: {}
+                description: 'IPv6 Default gateway'
+                required: false
+              - name: mtu
+                type: int64
+                profiles:
+                - xpath:
+                  - mtu
+                validators:
+                - type: length
+                  spec:
+                    min: 576
+                    max: 1500
+                spec: {}
+                description: 'Maximum Transmission Unit for the interface'
+                required: false
+              - name: service
+                type: object
+                profiles:
+                - xpath:
+                  - service
+                validators: []
+                spec:
+                  params:
+                  - name: disable-icmp
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-icmp
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-ssh
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-ssh
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-log-collection
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-log-collection
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-collector-group-communication
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-collector-group-communication
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-syslog-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-syslog-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-telemetry-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-telemetry-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              - name: permitted-ip
+                type: list
+                profiles:
+                - xpath:
+                  - permitted-ip
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params: []
+                      variants: []
+                description: ''
+                required: false
+              variants: []
+            description: 'Configure eth3 interface'
+            required: false
+          - name: eth1
+            type: object
+            profiles:
+            - xpath:
+              - eth1
+            validators: []
+            spec:
+              params:
+              - name: speed-duplex
+                type: enum
+                profiles:
+                - xpath:
+                  - speed-duplex
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'auto-negotiate'
+                    - '10Mbps-half-duplex'
+                    - '10Mbps-full-duplex'
+                    - '100Mbps-half-duplex'
+                    - '100Mbps-full-duplex'
+                    - '1Gbps-half-duplex'
+                    - '1Gbps-full-duplex'
+                    - '10Gbps-full-duplex'
+                spec:
+                  values:
+                  - value: 'auto-negotiate'
+                  - value: '10Mbps-half-duplex'
+                  - value: '10Mbps-full-duplex'
+                  - value: '100Mbps-half-duplex'
+                  - value: '100Mbps-full-duplex'
+                  - value: '1Gbps-half-duplex'
+                  - value: '1Gbps-full-duplex'
+                  - value: '10Gbps-full-duplex'
+                description: 'Speed and duplex for the interface'
+                required: false
+              - name: ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ip-address
+                validators: []
+                spec: {}
+                description: 'IP address for the interface'
+                required: false
+              - name: netmask
+                type: string
+                profiles:
+                - xpath:
+                  - netmask
+                validators: []
+                spec: {}
+                description: 'IP netmask for the interface'
+                required: false
+              - name: default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - default-gateway
+                validators: []
+                spec: {}
+                description: 'Default gateway'
+                required: false
+              - name: type
+                type: object
+                profiles:
+                - xpath:
+                  - type
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: static
+                    type: object
+                    profiles:
+                    - xpath:
+                      - static
+                    validators: []
+                    spec: {}
+                    description: 'Static IP-address/Netmask'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: dhcp-client
+                    type: object
+                    profiles:
+                    - xpath:
+                      - dhcp-client
+                    validators: []
+                    spec: {}
+                    description: 'DHCP client option'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Static/DHCP ip-allocation'
+                required: false
+              - name: public-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - public-ip-address
+                validators: []
+                spec: {}
+                description: 'Public IP address for the interface'
+                required: false
+              - name: ipv6-address
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-address
+                validators: []
+                spec: {}
+                description: 'IPv6 address for the interface'
+                required: false
+              - name: ipv6-default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-default-gateway
+                validators: []
+                spec: {}
+                description: 'IPv6 Default gateway'
+                required: false
+              - name: mtu
+                type: int64
+                profiles:
+                - xpath:
+                  - mtu
+                validators:
+                - type: length
+                  spec:
+                    min: 576
+                    max: 1500
+                spec: {}
+                description: 'Maximum Transmission Unit for the interface'
+                required: false
+              - name: service
+                type: object
+                profiles:
+                - xpath:
+                  - service
+                validators: []
+                spec:
+                  params:
+                  - name: disable-icmp
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-icmp
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-ssh
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-ssh
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-log-collection
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-log-collection
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-collector-group-communication
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-collector-group-communication
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-syslog-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-syslog-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-telemetry-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-telemetry-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              - name: permitted-ip
+                type: list
+                profiles:
+                - xpath:
+                  - permitted-ip
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params: []
+                      variants: []
+                description: ''
+                required: false
+              variants: []
+            description: 'Configure eth1 interface'
+            required: false
+          - name: eth4
+            type: object
+            profiles:
+            - xpath:
+              - eth4
+            validators: []
+            spec:
+              params:
+              - name: speed-duplex
+                type: enum
+                profiles:
+                - xpath:
+                  - speed-duplex
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'auto-negotiate'
+                    - '10Mbps-half-duplex'
+                    - '10Mbps-full-duplex'
+                    - '100Mbps-half-duplex'
+                    - '100Mbps-full-duplex'
+                    - '1Gbps-half-duplex'
+                    - '1Gbps-full-duplex'
+                    - '10Gbps-full-duplex'
+                spec:
+                  values:
+                  - value: 'auto-negotiate'
+                  - value: '10Mbps-half-duplex'
+                  - value: '10Mbps-full-duplex'
+                  - value: '100Mbps-half-duplex'
+                  - value: '100Mbps-full-duplex'
+                  - value: '1Gbps-half-duplex'
+                  - value: '1Gbps-full-duplex'
+                  - value: '10Gbps-full-duplex'
+                description: 'Speed and duplex for the interface'
+                required: false
+              - name: ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ip-address
+                validators: []
+                spec: {}
+                description: 'IP address for the interface'
+                required: false
+              - name: netmask
+                type: string
+                profiles:
+                - xpath:
+                  - netmask
+                validators: []
+                spec: {}
+                description: 'IP netmask for the interface'
+                required: false
+              - name: default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - default-gateway
+                validators: []
+                spec: {}
+                description: 'Default gateway'
+                required: false
+              - name: type
+                type: object
+                profiles:
+                - xpath:
+                  - type
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: static
+                    type: object
+                    profiles:
+                    - xpath:
+                      - static
+                    validators: []
+                    spec: {}
+                    description: 'Static IP-address/Netmask'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: dhcp-client
+                    type: object
+                    profiles:
+                    - xpath:
+                      - dhcp-client
+                    validators: []
+                    spec: {}
+                    description: 'DHCP client option'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Static/DHCP ip-allocation'
+                required: false
+              - name: public-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - public-ip-address
+                validators: []
+                spec: {}
+                description: 'Public IP address for the interface'
+                required: false
+              - name: ipv6-address
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-address
+                validators: []
+                spec: {}
+                description: 'IPv6 address for the interface'
+                required: false
+              - name: ipv6-default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-default-gateway
+                validators: []
+                spec: {}
+                description: 'IPv6 Default gateway'
+                required: false
+              - name: mtu
+                type: int64
+                profiles:
+                - xpath:
+                  - mtu
+                validators:
+                - type: length
+                  spec:
+                    min: 576
+                    max: 1500
+                spec: {}
+                description: 'Maximum Transmission Unit for the interface'
+                required: false
+              - name: service
+                type: object
+                profiles:
+                - xpath:
+                  - service
+                validators: []
+                spec:
+                  params:
+                  - name: disable-icmp
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-icmp
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-ssh
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-ssh
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-log-collection
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-log-collection
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-collector-group-communication
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-collector-group-communication
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-syslog-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-syslog-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-telemetry-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-telemetry-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              - name: permitted-ip
+                type: list
+                profiles:
+                - xpath:
+                  - permitted-ip
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params: []
+                      variants: []
+                description: ''
+                required: false
+              variants: []
+            description: 'Configure eth4 interface'
+            required: false
+          - name: eth5
+            type: object
+            profiles:
+            - xpath:
+              - eth5
+            validators: []
+            spec:
+              params:
+              - name: speed-duplex
+                type: enum
+                profiles:
+                - xpath:
+                  - speed-duplex
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'auto-negotiate'
+                    - '10Mbps-half-duplex'
+                    - '10Mbps-full-duplex'
+                    - '100Mbps-half-duplex'
+                    - '100Mbps-full-duplex'
+                    - '1Gbps-half-duplex'
+                    - '1Gbps-full-duplex'
+                    - '10Gbps-full-duplex'
+                spec:
+                  values:
+                  - value: 'auto-negotiate'
+                  - value: '10Mbps-half-duplex'
+                  - value: '10Mbps-full-duplex'
+                  - value: '100Mbps-half-duplex'
+                  - value: '100Mbps-full-duplex'
+                  - value: '1Gbps-half-duplex'
+                  - value: '1Gbps-full-duplex'
+                  - value: '10Gbps-full-duplex'
+                description: 'Speed and duplex for the interface'
+                required: false
+              - name: ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ip-address
+                validators: []
+                spec: {}
+                description: 'IP address for the interface'
+                required: false
+              - name: netmask
+                type: string
+                profiles:
+                - xpath:
+                  - netmask
+                validators: []
+                spec: {}
+                description: 'IP netmask for the interface'
+                required: false
+              - name: default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - default-gateway
+                validators: []
+                spec: {}
+                description: 'Default gateway'
+                required: false
+              - name: type
+                type: object
+                profiles:
+                - xpath:
+                  - type
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: static
+                    type: object
+                    profiles:
+                    - xpath:
+                      - static
+                    validators: []
+                    spec: {}
+                    description: 'Static IP-address/Netmask'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: dhcp-client
+                    type: object
+                    profiles:
+                    - xpath:
+                      - dhcp-client
+                    validators: []
+                    spec: {}
+                    description: 'DHCP client option'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Static/DHCP ip-allocation'
+                required: false
+              - name: public-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - public-ip-address
+                validators: []
+                spec: {}
+                description: 'Public IP address for the interface'
+                required: false
+              - name: ipv6-address
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-address
+                validators: []
+                spec: {}
+                description: 'IPv6 address for the interface'
+                required: false
+              - name: ipv6-default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-default-gateway
+                validators: []
+                spec: {}
+                description: 'IPv6 Default gateway'
+                required: false
+              - name: mtu
+                type: int64
+                profiles:
+                - xpath:
+                  - mtu
+                validators:
+                - type: length
+                  spec:
+                    min: 576
+                    max: 1500
+                spec: {}
+                description: 'Maximum Transmission Unit for the interface'
+                required: false
+              - name: service
+                type: object
+                profiles:
+                - xpath:
+                  - service
+                validators: []
+                spec:
+                  params:
+                  - name: disable-icmp
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-icmp
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-ssh
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-ssh
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-log-collection
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-log-collection
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-collector-group-communication
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-collector-group-communication
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-syslog-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-syslog-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-telemetry-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-telemetry-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              - name: permitted-ip
+                type: list
+                profiles:
+                - xpath:
+                  - permitted-ip
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params: []
+                      variants: []
+                description: ''
+                required: false
+              variants: []
+            description: 'Configure eth5 interface'
+            required: false
+          - name: bond1
+            type: object
+            profiles:
+            - xpath:
+              - bond1
+            validators: []
+            spec:
+              params:
+              - name: speed-duplex
+                type: enum
+                profiles:
+                - xpath:
+                  - speed-duplex
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'auto-negotiate'
+                    - '10Mbps-half-duplex'
+                    - '10Mbps-full-duplex'
+                    - '100Mbps-half-duplex'
+                    - '100Mbps-full-duplex'
+                    - '1Gbps-half-duplex'
+                    - '1Gbps-full-duplex'
+                    - '10Gbps-full-duplex'
+                spec:
+                  values:
+                  - value: 'auto-negotiate'
+                  - value: '10Mbps-half-duplex'
+                  - value: '10Mbps-full-duplex'
+                  - value: '100Mbps-half-duplex'
+                  - value: '100Mbps-full-duplex'
+                  - value: '1Gbps-half-duplex'
+                  - value: '1Gbps-full-duplex'
+                  - value: '10Gbps-full-duplex'
+                description: 'Speed and duplex for the interface'
+                required: false
+              - name: ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ip-address
+                validators: []
+                spec: {}
+                description: 'IP address for the interface'
+                required: false
+              - name: netmask
+                type: string
+                profiles:
+                - xpath:
+                  - netmask
+                validators: []
+                spec: {}
+                description: 'IP netmask for the interface'
+                required: false
+              - name: default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - default-gateway
+                validators: []
+                spec: {}
+                description: 'Default gateway'
+                required: false
+              - name: type
+                type: object
+                profiles:
+                - xpath:
+                  - type
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: static
+                    type: object
+                    profiles:
+                    - xpath:
+                      - static
+                    validators: []
+                    spec: {}
+                    description: 'Static IP-address/Netmask'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: dhcp-client
+                    type: object
+                    profiles:
+                    - xpath:
+                      - dhcp-client
+                    validators: []
+                    spec: {}
+                    description: 'DHCP client option'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Static/DHCP ip-allocation'
+                required: false
+              - name: public-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - public-ip-address
+                validators: []
+                spec: {}
+                description: 'Public IP address for the interface'
+                required: false
+              - name: ipv6-address
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-address
+                validators: []
+                spec: {}
+                description: 'IPv6 address for the interface'
+                required: false
+              - name: ipv6-default-gateway
+                type: string
+                profiles:
+                - xpath:
+                  - ipv6-default-gateway
+                validators: []
+                spec: {}
+                description: 'IPv6 Default gateway'
+                required: false
+              - name: mtu
+                type: int64
+                profiles:
+                - xpath:
+                  - mtu
+                validators:
+                - type: length
+                  spec:
+                    min: 576
+                    max: 1500
+                spec: {}
+                description: 'Maximum Transmission Unit for the interface'
+                required: false
+              - name: service
+                type: object
+                profiles:
+                - xpath:
+                  - service
+                validators: []
+                spec:
+                  params:
+                  - name: disable-icmp
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-icmp
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-ssh
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-ssh
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-log-collection
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-log-collection
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-collector-group-communication
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-collector-group-communication
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-syslog-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-syslog-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  - name: disable-device-telemetry-forwarding
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - disable-device-telemetry-forwarding
+                    validators: []
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+              - name: permitted-ip
+                type: list
+                profiles:
+                - xpath:
+                  - permitted-ip
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params: []
+                      variants: []
+                description: ''
+                required: false
+              variants: []
+            description: 'Configure bond1 interface'
+            required: false
+          - name: user-id-ssl-auth
+            type: object
+            profiles:
+            - xpath:
+              - user-id-ssl-auth
+            validators: []
+            spec:
+              params:
+              - name: certificate-profile
+                type: string
+                profiles:
+                - xpath:
+                  - certificate-profile
+                validators: []
+                spec: {}
+                description: 'Profile for authenticating client certificates'
+                required: false
+              variants: []
+            description: ''
+            required: false
+          variants: []
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  - name: disk-settings
+    type: object
+    profiles:
+    - xpath:
+      - disk-settings
+    validators: []
+    spec:
+      params:
+      - name: disk-pair
+        type: list
+        profiles:
+        - xpath:
+          - disk-pair
+          - entry
+          type: entry
+        validators: []
+        spec:
+          type: object
+          items:
+            type: object
+            spec:
+              params: []
+              variants: []
+        description: ''
+        required: false
+      variants: []
+    description: ''
+    required: false
+  variants: []

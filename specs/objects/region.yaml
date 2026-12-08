@@ -1,0 +1,133 @@
+name: Region
+terraform_provider_config:
+  description: Region
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: region
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - objects
+  - region
+panos_xpath:
+  path:
+  - region
+  vars: []
+locations:
+- name: shared
+  xpath:
+    path:
+    - config
+    - shared
+    vars: []
+  description: Panorama shared object
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: device-group
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - device-group
+    - $device_group
+    vars:
+    - name: panorama_device
+      description: Panorama device name
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: device_group
+      description: Device Group name
+      required: true
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The device group name cannot be "shared". Use the "shared" location
+              instead
+      type: entry
+      location_filter: true
+  description: Located in a specific Device Group
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: disable-override
+    type: enum
+    profiles:
+    - xpath:
+      - disable-override
+    validators:
+    - type: values
+      spec:
+        values:
+        - 'no'
+    spec:
+      values:
+      - value: 'no'
+    description: 'disable object override in child device groups'
+    required: false
+  - name: geo-location
+    type: object
+    profiles:
+    - xpath:
+      - geo-location
+    validators: []
+    spec:
+      params:
+      - name: latitude
+        type: string
+        profiles:
+        - xpath:
+          - latitude
+        validators: []
+        spec: {}
+        description: 'latitude coordinate'
+        required: false
+      - name: longitude
+        type: string
+        profiles:
+        - xpath:
+          - longitude
+        validators: []
+        spec: {}
+        description: 'longitude coordinate'
+        required: false
+      variants: []
+    description: 'Device geographic location'
+    required: false
+  - name: address
+    type: list
+    profiles:
+    - xpath:
+      - address
+      type: member
+    validators: []
+    spec:
+      type: string
+      items:
+        type: string
+    description: ''
+    required: false
+  variants: []
