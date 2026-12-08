@@ -94,5 +94,277 @@ entries:
   description: ''
   validators: []
 spec:
-  params: []
+  params:
+  - name: import
+    type: object
+    profiles:
+    - xpath:
+      - import
+    validators: []
+    spec:
+      params:
+      - name: dns-proxy
+        type: string
+        profiles:
+        - xpath:
+          - dns-proxy
+        validators: []
+        spec: {}
+        description: 'Dns proxy object to use for resolving fqdns'
+        required: false
+      - name: network
+        type: object
+        profiles:
+        - xpath:
+          - network
+        validators: []
+        spec:
+          params:
+          - name: interface
+            type: list
+            profiles:
+            - xpath:
+              - interface
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'Import interface'
+            required: false
+          - name: virtual-wire
+            type: list
+            profiles:
+            - xpath:
+              - virtual-wire
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'Import virtual wire'
+            required: false
+          - name: vlan
+            type: list
+            profiles:
+            - xpath:
+              - vlan
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'Import VLAN'
+            required: false
+          - name: virtual-router
+            type: list
+            profiles:
+            - xpath:
+              - virtual-router
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'Import virtual router'
+            required: false
+          - name: logical-router
+            type: list
+            profiles:
+            - xpath:
+              - logical-router
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'Import logical router'
+            required: false
+          variants: []
+        description: 'Network configuration'
+        required: false
+      - name: resource
+        type: object
+        profiles:
+        - xpath:
+          - resource
+        validators: []
+        spec:
+          params:
+          - name: max-sessions
+            type: int64
+            profiles:
+            - xpath:
+              - max-sessions
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 513000000
+            spec: {}
+            description: 'Maximum number of sessions allowed for this vsys'
+            required: false
+          - name: max-site-to-site-vpn-tunnels
+            type: int64
+            profiles:
+            - xpath:
+              - max-site-to-site-vpn-tunnels
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 60000
+            spec: {}
+            description: 'Maximum number of site to site vpn tunnels allowed for this vsys'
+            required: false
+          - name: max-concurrent-ssl-vpn-tunnels
+            type: int64
+            profiles:
+            - xpath:
+              - max-concurrent-ssl-vpn-tunnels
+            validators: []
+            spec: {}
+            description: 'Maximum number of concurrent ssl vpn tunnels allowed for this vsys'
+            required: false
+          - name: max-security-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-security-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 5000
+            spec: {}
+            description: 'Maximum number of security rules allowed for this vsys'
+            required: false
+          - name: max-nat-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-nat-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 64000
+            spec: {}
+            description: 'Maximum number of NAT rules allowed for this vsys'
+            required: false
+          - name: max-ssl-decryption-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-ssl-decryption-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 5000
+            spec: {}
+            description: 'Maximum number of ssl decryption rules allowed for this vsys'
+            required: false
+          - name: max-qos-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-qos-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 8000
+            spec: {}
+            description: 'Maximum number of QoS rules allowed for this vsys'
+            required: false
+          - name: max-application-override-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-application-override-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 4000
+            spec: {}
+            description: 'Maximum number of application override rules allowed for this vsys'
+            required: false
+          - name: max-pbf-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-pbf-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 2000
+            spec: {}
+            description: 'Maximum number of policy based forwarding rules allowed for this vsys'
+            required: false
+          - name: max-auth-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-auth-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 8000
+            spec: {}
+            description: 'Maximum number of authentication rules allowed for this vsys'
+            required: false
+          - name: max-dos-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-dos-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 2000
+            spec: {}
+            description: 'Maximum number of DoS rules allowed for this vsys'
+            required: false
+          - name: max-sdwan-rules
+            type: int64
+            profiles:
+            - xpath:
+              - max-sdwan-rules
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 2000
+            spec: {}
+            description: 'Maximum number of sdwan rules allowed for this vsys'
+            required: false
+          variants: []
+        description: 'Limits on resources used by this vsys'
+        required: false
+      - name: visible-vsys
+        type: list
+        profiles:
+        - xpath:
+          - visible-vsys
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: 'make other vsys visible to this vsys to create inter-vsys traffic'
+        required: false
+      variants: []
+    description: 'Import predefined configured resources'
+    required: false
   variants: []
