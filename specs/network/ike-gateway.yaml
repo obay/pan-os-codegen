@@ -622,6 +622,142 @@ spec:
             spec: {}
             description: Require cookie
             required: false
+          - name: ikev2-fragment
+            type: object
+            profiles:
+            - xpath:
+              - ikev2-fragment
+            validators: []
+            spec:
+              params:
+              - name: enable
+                type: bool
+                profiles:
+                - xpath:
+                  - enable
+                validators: []
+                spec: {}
+                description: Enable RFC 7383 IKEv2 message fragmentation
+                required: false
+              - name: size
+                type: int64
+                profiles:
+                - xpath:
+                  - size
+                validators:
+                - type: length
+                  spec:
+                    min: 200
+                    max: 1500
+                spec: {}
+                description: Maximum size of IKEv2 fragment packets
+                required: false
+              variants: []
+            description: IKEv2 fragmentation setting
+            required: false
+          - name: pq-kem
+            type: object
+            profiles:
+            - xpath:
+              - pq-kem
+            validators: []
+            spec:
+              params:
+              - name: block-vulnerable-cipher
+                type: bool
+                profiles:
+                - xpath:
+                  - block-vulnerable-cipher
+                validators: []
+                spec: {}
+                description: Abort negotiation if a PQC with a known vulnerability is used
+                required: false
+              - name: enable
+                type: bool
+                profiles:
+                - xpath:
+                  - enable
+                validators: []
+                spec: {}
+                description: Enable PQ KEM
+                required: false
+              variants: []
+            description: Settings for post-quantum KEM
+            required: false
+          - name: pq-ppk
+            type: object
+            profiles:
+            - xpath:
+              - pq-ppk
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: Enable PQ PPK
+                required: false
+              - name: keys
+                type: list
+                profiles:
+                - xpath:
+                  - keys
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params:
+                      - name: enabled
+                        type: bool
+                        profiles:
+                        - xpath:
+                          - enabled
+                        validators: []
+                        spec: {}
+                        description: Enable or disable this PPK
+                        required: false
+                      - name: key
+                        type: string
+                        profiles:
+                        - xpath:
+                          - key
+                        validators: []
+                        spec: {}
+                        description: PPK
+                        required: false
+                        hashing:
+                          type: solo
+                      variants: []
+                description: PPK IDs and key values
+                required: false
+              - name: negotiation-mode
+                type: enum
+                profiles:
+                - xpath:
+                  - negotiation-mode
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - mandatory
+                    - preferred
+                spec:
+                  values:
+                  - value: mandatory
+                  - value: preferred
+                description: Behaviour when the peer does not support PQ PPK
+                required: false
+              variants: []
+            description: Settings for post-quantum PPK
+            required: false
           variants: []
         description: IKEv2 setting
         required: false

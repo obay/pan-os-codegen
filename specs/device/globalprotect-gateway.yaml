@@ -1290,4 +1290,63 @@ spec:
     spec: {}
     description: Tunnel mode
     required: false
+  - name: gp-gw-dhcp
+    type: object
+    profiles:
+    - xpath:
+      - gp-gw-dhcp
+    validators: []
+    spec:
+      params:
+      - name: dhcp-timeout
+        type: int64
+        profiles:
+        - xpath:
+          - dhcp-timeout
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 30
+        spec: {}
+        description: DHCP timeout
+        required: false
+      - name: enable-dhcp
+        type: bool
+        profiles:
+        - xpath:
+          - enable-dhcp
+        validators: []
+        spec: {}
+        description: Enable DHCP IP assignment for GP users
+        required: false
+      - name: gp-dhcp-server
+        type: list
+        profiles:
+        - xpath:
+          - gp-dhcp-server
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: DHCP servers for GP users
+        required: false
+      - name: retry-times
+        type: int64
+        profiles:
+        - xpath:
+          - retry-times
+        validators:
+        - type: length
+          spec:
+            min: 0
+            max: 3
+        spec: {}
+        description: DHCP retry count
+        required: false
+      variants: []
+    description: DHCP IP assignment for GlobalProtect users
+    required: false
   variants: []

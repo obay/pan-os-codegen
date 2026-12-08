@@ -891,4 +891,13 @@ spec:
     spec: {}
     description: SSH public key for certificate-based authentication
     required: false
+  - name: description
+    type: string
+    profiles:
+    - xpath:
+      - description
+    validators: []
+    spec: {}
+    description: Administrator description
+    required: false
   variants: []

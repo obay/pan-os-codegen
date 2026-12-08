@@ -228,6 +228,18 @@ spec:
             spec: {}
             description: ''
             required: false
+          - name: no-override
+            type: object
+            profiles:
+            - xpath:
+              - override
+              - 'no'
+            validators: []
+            spec:
+              params: []
+              variants: []
+            description: Inherit session timeouts from the application (stored as <override><no/></override>)
+            required: false
           variants: []
         description: ''
         required: false
@@ -291,6 +303,18 @@ spec:
                 max: 1023
             spec: {}
             description: ''
+            required: false
+          - name: no-override
+            type: object
+            profiles:
+            - xpath:
+              - override
+              - 'no'
+            validators: []
+            spec:
+              params: []
+              variants: []
+            description: Inherit session timeouts from the application (stored as <override><no/></override>)
             required: false
           variants: []
         description: ''

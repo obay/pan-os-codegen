@@ -291,6 +291,23 @@ spec:
       variants: []
     description: Monitor tunnel status
     required: false
+  - name: hw-acceleration
+    type: enum
+    profiles:
+    - xpath:
+      - hw-acceleration
+    validators:
+    - type: values
+      spec:
+        values:
+        - assist
+        - none
+    spec:
+      values:
+      - value: assist
+      - value: none
+    description: Hardware acceleration mode
+    required: false
   variants:
   - name: auto-key
     type: object
