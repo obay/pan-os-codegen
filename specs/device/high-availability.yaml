@@ -1,0 +1,2357 @@
+name: High Availability
+terraform_provider_config:
+  description: High Availability
+  skip_resource: false
+  skip_datasource: false
+  resource_type: config
+  resource_variants:
+  - singular
+  suffix: high_availability
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - device
+  - highavailability
+panos_xpath:
+  path:
+  - deviceconfig
+  - high-availability
+  vars: []
+locations:
+- name: system
+  xpath:
+    path:
+    - config
+    - devices
+    - $device
+    vars:
+    - name: device
+      description: Device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: System-level configuration
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: Specific Panorama template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template stack
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries: []
+spec:
+  params:
+  - name: enabled
+    type: bool
+    profiles:
+    - xpath:
+      - enabled
+    validators: []
+    spec: {}
+    description: 'Enable high-availability pair'
+    required: false
+  - name: interface
+    type: object
+    profiles:
+    - xpath:
+      - interface
+    validators: []
+    spec:
+      params:
+      - name: ha1
+        type: object
+        profiles:
+        - xpath:
+          - ha1
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          - name: link-speed
+            type: enum
+            profiles:
+            - xpath:
+              - link-speed
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - '10'
+                - '100'
+                - '1000'
+            spec:
+              values:
+              - value: 'auto'
+              - value: '10'
+              - value: '100'
+              - value: '1000'
+            description: 'Interface link speed'
+            required: false
+          - name: link-duplex
+            type: enum
+            profiles:
+            - xpath:
+              - link-duplex
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - 'full'
+                - 'half'
+            spec:
+              values:
+              - value: 'auto'
+              - value: 'full'
+              - value: 'half'
+            description: 'Interface link duplex'
+            required: false
+          - name: encryption
+            type: object
+            profiles:
+            - xpath:
+              - encryption
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              variants: []
+            description: 'HA1 interface encryption settings'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 address for the HA1 interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IPv4 netmask for the HA1 interface'
+            required: false
+          - name: gateway
+            type: string
+            profiles:
+            - xpath:
+              - gateway
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 Gateway for the HA1 interface'
+            required: false
+          - name: monitor-hold-time
+            type: int64
+            profiles:
+            - xpath:
+              - monitor-hold-time
+            validators:
+            - type: length
+              spec:
+                min: 1000
+                max: 60000
+            spec: {}
+            description: 'hold time in milliseconds to allow ha1 link flapping, default 3000'
+            required: false
+          variants: []
+        description: 'HA1 interface (HA pair control link)'
+        required: false
+      - name: ha1-backup
+        type: object
+        profiles:
+        - xpath:
+          - ha1-backup
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          - name: link-speed
+            type: enum
+            profiles:
+            - xpath:
+              - link-speed
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - '10'
+                - '100'
+                - '1000'
+            spec:
+              values:
+              - value: 'auto'
+              - value: '10'
+              - value: '100'
+              - value: '1000'
+            description: 'Interface link speed'
+            required: false
+          - name: link-duplex
+            type: enum
+            profiles:
+            - xpath:
+              - link-duplex
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - 'full'
+                - 'half'
+            spec:
+              values:
+              - value: 'auto'
+              - value: 'full'
+              - value: 'half'
+            description: 'Interface link duplex'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 address for the HA1 interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IPv4 netmask for the HA1 interface'
+            required: false
+          - name: gateway
+            type: string
+            profiles:
+            - xpath:
+              - gateway
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 Gateway for the HA1 interface'
+            required: false
+          variants: []
+        description: 'Backup HA1 interface (HA pair control link)'
+        required: false
+      - name: ha2
+        type: object
+        profiles:
+        - xpath:
+          - ha2
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          - name: link-speed
+            type: enum
+            profiles:
+            - xpath:
+              - link-speed
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - '10'
+                - '100'
+                - '1000'
+            spec:
+              values:
+              - value: 'auto'
+              - value: '10'
+              - value: '100'
+              - value: '1000'
+            description: 'Interface link speed'
+            required: false
+          - name: link-duplex
+            type: enum
+            profiles:
+            - xpath:
+              - link-duplex
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - 'full'
+                - 'half'
+            spec:
+              values:
+              - value: 'auto'
+              - value: 'full'
+              - value: 'half'
+            description: 'Interface link duplex'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 address for the HA2 interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IPv4 netmask for the HA2 interface'
+            required: false
+          - name: gateway
+            type: string
+            profiles:
+            - xpath:
+              - gateway
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 Gateway for the HA2 interface'
+            required: false
+          variants: []
+        description: 'HA2 interface (HA pair runtime object synchronization link)'
+        required: false
+      - name: ha2-backup
+        type: object
+        profiles:
+        - xpath:
+          - ha2-backup
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          - name: link-speed
+            type: enum
+            profiles:
+            - xpath:
+              - link-speed
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - '10'
+                - '100'
+                - '1000'
+            spec:
+              values:
+              - value: 'auto'
+              - value: '10'
+              - value: '100'
+              - value: '1000'
+            description: 'Interface link speed'
+            required: false
+          - name: link-duplex
+            type: enum
+            profiles:
+            - xpath:
+              - link-duplex
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'auto'
+                - 'full'
+                - 'half'
+            spec:
+              values:
+              - value: 'auto'
+              - value: 'full'
+              - value: 'half'
+            description: 'Interface link duplex'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 address for the HA2 interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IPv4 netmask for the HA2 interface'
+            required: false
+          - name: gateway
+            type: string
+            profiles:
+            - xpath:
+              - gateway
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 Gateway for the HA2 interface'
+            required: false
+          variants: []
+        description: 'Backup HA2 interface (HA pair runtime object synchronization link)'
+        required: false
+      - name: ha3
+        type: object
+        profiles:
+        - xpath:
+          - ha3
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          variants: []
+        description: 'HA3 interface (HA pair packet forwarding link in Active-Active mode)'
+        required: false
+      - name: ha4
+        type: object
+        profiles:
+        - xpath:
+          - ha4
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 address for the HA4 interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IPv4 netmask for the HA4 interface'
+            required: false
+          variants: []
+        description: 'HA4 interface (HA Cluster object synchronization link)'
+        required: false
+      - name: ha4-backup
+        type: object
+        profiles:
+        - xpath:
+          - ha4-backup
+        validators: []
+        spec:
+          params:
+          - name: port
+            type: string
+            profiles:
+            - xpath:
+              - port
+            validators: []
+            spec: {}
+            description: 'Interface name'
+            required: false
+          - name: ip-address
+            type: string
+            profiles:
+            - xpath:
+              - ip-address
+            validators: []
+            spec: {}
+            description: 'IPv4/IPv6 address for the HA4-backup interface'
+            required: false
+          - name: netmask
+            type: string
+            profiles:
+            - xpath:
+              - netmask
+            validators: []
+            spec: {}
+            description: 'IPv4 netmask for the HA4-backup interface'
+            required: false
+          variants: []
+        description: 'HA4-backup interface (Cluster object synchronization link)'
+        required: false
+      variants: []
+    description: 'HA interface configuration'
+    required: false
+  - name: cluster
+    type: object
+    profiles:
+    - xpath:
+      - cluster
+    validators: []
+    spec:
+      params:
+      - name: enabled
+        type: bool
+        profiles:
+        - xpath:
+          - enabled
+        validators: []
+        spec: {}
+        description: 'Enable/disable cluster participation'
+        required: false
+      - name: cluster-id
+        type: string
+        profiles:
+        - xpath:
+          - cluster-id
+        validators: []
+        spec: {}
+        description: 'ID to identify members of same cluster'
+        required: false
+      - name: cluster-synchronization-timeout
+        type: int64
+        profiles:
+        - xpath:
+          - cluster-synchronization-timeout
+        validators:
+        - type: length
+          spec:
+            min: 0
+            max: 30
+        spec: {}
+        description: 'Cluster synchronization completion wait timeout in minutes (default 0 minutes)'
+        required: false
+      - name: cluster-keepalive-threshold
+        type: int64
+        profiles:
+        - xpath:
+          - cluster-keepalive-threshold
+        validators:
+        - type: length
+          spec:
+            min: 5000
+            max: 60000
+        spec: {}
+        description: 'Interval in milliseconds to wait before declaring keep-alive failure (default 10000 milliseconds)'
+        required: false
+      - name: description
+        type: string
+        profiles:
+        - xpath:
+          - description
+        validators:
+        - type: length
+          spec:
+            max: 128
+        spec: {}
+        description: 'Cluster description'
+        required: false
+      - name: suspend-on-slot-failure
+        type: enum
+        profiles:
+        - xpath:
+          - suspend-on-slot-failure
+        validators:
+        - type: values
+          spec:
+            values:
+            - 'enabled'
+            - 'disabled'
+        spec:
+          values:
+          - value: 'enabled'
+          - value: 'disabled'
+        description: 'Determine if HA cluster should be suspended on any slot failure.'
+        required: false
+      - name: cluster-members
+        type: list
+        profiles:
+        - xpath:
+          - cluster-members
+          - entry
+          type: entry
+        validators: []
+        spec:
+          type: object
+          items:
+            type: object
+            spec:
+              params:
+              - name: ha4-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ha4-ip-address
+                validators: []
+                spec: {}
+                description: 'IPv4/IPv6 address for the cluster member HA4 interface'
+                required: false
+              - name: ha4-backup-ip-address
+                type: string
+                profiles:
+                - xpath:
+                  - ha4-backup-ip-address
+                validators: []
+                spec: {}
+                description: 'IPv4/IPv6 address for the cluster member HA4-backup interface'
+                required: false
+              - name: session-synchronization
+                type: enum
+                profiles:
+                - xpath:
+                  - session-synchronization
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'enabled'
+                    - 'disabled'
+                spec:
+                  values:
+                  - value: 'enabled'
+                  - value: 'disabled'
+                description: 'Enable/disable session synchronization from current device to given member'
+                required: false
+              - name: comments
+                type: string
+                profiles:
+                - xpath:
+                  - comments
+                validators:
+                - type: length
+                  spec:
+                    max: 128
+                spec: {}
+                description: 'Provide cluster member specific comments'
+                required: false
+              variants: []
+        description: 'Cluster members configuration'
+        required: false
+      - name: monitor-fail-hold-down-time
+        type: int64
+        profiles:
+        - xpath:
+          - monitor-fail-hold-down-time
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 60
+        spec: {}
+        description: 'Interval in minutes to stay in cluster-non-functional or ha-non-functional state following a link/path monitor failure, default 1'
+        required: false
+      variants: []
+    description: 'Cluster configuration'
+    required: false
+  - name: group
+    type: object
+    profiles:
+    - xpath:
+      - group
+    validators: []
+    spec:
+      params:
+      - name: group-id
+        type: string
+        profiles:
+        - xpath:
+          - group-id
+        validators: []
+        spec: {}
+        description: ''
+        required: false
+      - name: description
+        type: string
+        profiles:
+        - xpath:
+          - description
+        validators:
+        - type: length
+          spec:
+            max: 64
+        spec: {}
+        description: 'HA pair group description'
+        required: false
+      - name: election-option
+        type: object
+        profiles:
+        - xpath:
+          - election-option
+        validators: []
+        spec:
+          params:
+          - name: device-priority
+            type: string
+            profiles:
+            - xpath:
+              - device-priority
+            validators: []
+            spec: {}
+            description: 'highest: 0, lowest: 255'
+            required: false
+          - name: preemptive
+            type: bool
+            profiles:
+            - xpath:
+              - preemptive
+            validators: []
+            spec: {}
+            description: 'Configure on both HA peers to allow preemption by Passive or Active-Secondary device based on device-priority, default no'
+            required: false
+          - name: heartbeat-backup
+            type: bool
+            profiles:
+            - xpath:
+              - heartbeat-backup
+            validators: []
+            spec: {}
+            description: 'Use management port as backup path for heartbeat messages'
+            required: false
+          - name: timers
+            type: object
+            profiles:
+            - xpath:
+              - timers
+            validators: []
+            spec:
+              params: []
+              variants:
+              - name: recommended
+                type: object
+                profiles:
+                - xpath:
+                  - recommended
+                validators: []
+                spec: {}
+                description: 'Use HA recommended timer settings'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: aggressive
+                type: object
+                profiles:
+                - xpath:
+                  - aggressive
+                validators: []
+                spec: {}
+                description: 'Use HA aggressive timer settings'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: advanced
+                type: object
+                profiles:
+                - xpath:
+                  - advanced
+                validators: []
+                spec:
+                  params:
+                  - name: promotion-hold-time
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - promotion-hold-time
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 60000
+                    spec: {}
+                    description: 'Interval in milliseconds to state change from Passive to Active or Active-Secondary to Active-Primary, default 2000'
+                    required: false
+                  - name: hello-interval
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - hello-interval
+                    validators:
+                    - type: length
+                      spec:
+                        min: 8000
+                        max: 60000
+                    spec: {}
+                    description: 'Interval in milliseconds to send Hello messages, default 8000'
+                    required: false
+                  - name: heartbeat-interval
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - heartbeat-interval
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1000
+                        max: 60000
+                    spec: {}
+                    description: 'Interval in milliseconds to send Heartbeat pings, default 2000'
+                    required: false
+                  - name: flap-max
+                    type: string
+                    profiles:
+                    - xpath:
+                      - flap-max
+                    validators: []
+                    spec: {}
+                    description: 'Flaps before entering suspended state min=disable, max=infinite default =3'
+                    required: false
+                  - name: preemption-hold-time
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - preemption-hold-time
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 60
+                    spec: {}
+                    description: 'Interval in minutes to stay Passive before preempting Active device or to stay Active-Secondary before preempting Active-Primary device, default 1'
+                    required: false
+                  - name: monitor-fail-hold-up-time
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - monitor-fail-hold-up-time
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 60000
+                    spec: {}
+                    description: 'Interval in milliseconds to wait before honoring a path or link monitor failure on this device, default 0'
+                    required: false
+                  - name: additional-master-hold-up-time
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - additional-master-hold-up-time
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 60000
+                    spec: {}
+                    description: 'Interval in milliseconds to wait before honoring a path or link monitor failure on the Active or Active-Primary device, default 500'
+                    required: false
+                  variants: []
+                description: 'User specified HA timer settings'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+            description: 'HA pair elections timers'
+            required: false
+          variants: []
+        description: 'HA pair election options'
+        required: false
+      - name: peer-ip
+        type: string
+        profiles:
+        - xpath:
+          - peer-ip
+        validators: []
+        spec: {}
+        description: 'HA pair Peer IP address'
+        required: false
+      - name: peer-ip-backup
+        type: string
+        profiles:
+        - xpath:
+          - peer-ip-backup
+        validators: []
+        spec: {}
+        description: 'HA pair Backup Peer IP address'
+        required: false
+      - name: state-synchronization
+        type: object
+        profiles:
+        - xpath:
+          - state-synchronization
+        validators: []
+        spec:
+          params:
+          - name: enabled
+            type: bool
+            profiles:
+            - xpath:
+              - enabled
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: transport
+            type: enum
+            profiles:
+            - xpath:
+              - transport
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'ethernet'
+                - 'ip'
+                - 'udp'
+            spec:
+              values:
+              - value: 'ethernet'
+              - value: 'ip'
+              - value: 'udp'
+            description: 'transport layer configuration'
+            required: false
+          - name: ha2-keep-alive
+            type: object
+            profiles:
+            - xpath:
+              - ha2-keep-alive
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: 'Enable or disable feature'
+                required: false
+              - name: action
+                type: enum
+                profiles:
+                - xpath:
+                  - action
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'log-only'
+                    - 'split-datapath'
+                spec:
+                  values:
+                  - value: 'log-only'
+                  - value: 'split-datapath'
+                description: 'System response on keep-alive failure'
+                required: false
+              - name: threshold
+                type: int64
+                profiles:
+                - xpath:
+                  - threshold
+                validators:
+                - type: length
+                  spec:
+                    min: 5000
+                    max: 60000
+                spec: {}
+                description: 'Keep-alive failure duration in msecs before failure declared (default 10000 msecs)'
+                required: false
+              variants: []
+            description: 'HA2 peer keep alives'
+            required: false
+          variants: []
+        description: 'HA pair State synchronization'
+        required: false
+      - name: configuration-synchronization
+        type: object
+        profiles:
+        - xpath:
+          - configuration-synchronization
+        validators: []
+        spec:
+          params:
+          - name: enabled
+            type: bool
+            profiles:
+            - xpath:
+              - enabled
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          variants: []
+        description: 'HA pair Configuration synchronization'
+        required: false
+      - name: mode
+        type: object
+        profiles:
+        - xpath:
+          - mode
+        validators: []
+        spec:
+          params: []
+          variants:
+          - name: active-passive
+            type: object
+            profiles:
+            - xpath:
+              - active-passive
+            validators: []
+            spec:
+              params:
+              - name: passive-link-state
+                type: enum
+                profiles:
+                - xpath:
+                  - passive-link-state
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'shutdown'
+                    - 'auto'
+                spec:
+                  values:
+                  - value: 'shutdown'
+                  - value: 'auto'
+                description: 'Link mode of data-plane interfaces while in Passive state'
+                required: false
+              - name: monitor-fail-hold-down-time
+                type: int64
+                profiles:
+                - xpath:
+                  - monitor-fail-hold-down-time
+                validators:
+                - type: length
+                  spec:
+                    min: 1
+                    max: 60
+                spec: {}
+                description: 'Interval in minutes to stay in non-functional state following a link/path monitor failure, default 1'
+                required: false
+              variants: []
+            description: 'HA pair Active-Passive mode'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: active-active
+            type: object
+            profiles:
+            - xpath:
+              - active-active
+            validators: []
+            spec:
+              params:
+              - name: device-id
+                type: string
+                profiles:
+                - xpath:
+                  - device-id
+                validators: []
+                spec: {}
+                description: 'Device ID in HA group, 0 or 1 or variable'
+                required: false
+              - name: tentative-hold-time
+                type: string
+                profiles:
+                - xpath:
+                  - tentative-hold-time
+                validators: []
+                spec: {}
+                description: 'Interval in seconds to stay in Tentative state following a link/path monitor recovery or before moving to an Active state, default 60 secs'
+                required: false
+              - name: network-configuration
+                type: object
+                profiles:
+                - xpath:
+                  - network-configuration
+                validators: []
+                spec:
+                  params:
+                  - name: sync
+                    type: object
+                    profiles:
+                    - xpath:
+                      - sync
+                    validators: []
+                    spec:
+                      params:
+                      - name: virtual-router
+                        type: bool
+                        profiles:
+                        - xpath:
+                          - virtual-router
+                        validators: []
+                        spec: {}
+                        description: 'Synchronize virtual router configuration'
+                        required: false
+                      - name: logical-router
+                        type: bool
+                        profiles:
+                        - xpath:
+                          - logical-router
+                        validators: []
+                        spec: {}
+                        description: 'Synchronize logical router configuration'
+                        required: false
+                      - name: qos
+                        type: bool
+                        profiles:
+                        - xpath:
+                          - qos
+                        validators: []
+                        spec: {}
+                        description: 'Synchronize interface QoS configuration'
+                        required: false
+                      variants: []
+                    description: 'Synchronization options'
+                    required: false
+                  variants: []
+                description: 'Network configuration synchronization options'
+                required: false
+              - name: virtual-address
+                type: list
+                profiles:
+                - xpath:
+                  - virtual-address
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params:
+                      - name: ip
+                        type: list
+                        profiles:
+                        - xpath:
+                          - ip
+                          - entry
+                          type: entry
+                        validators: []
+                        spec:
+                          type: object
+                          items:
+                            type: object
+                            spec:
+                              params: []
+                              variants:
+                              - name: floating
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - floating
+                                validators: []
+                                spec:
+                                  params:
+                                  - name: bind-to-active-primary
+                                    type: bool
+                                    profiles:
+                                    - xpath:
+                                      - bind-to-active-primary
+                                    validators: []
+                                    spec: {}
+                                    description: 'Floating IP bound to the Active-Primary device'
+                                    required: false
+                                  - name: device-priority
+                                    type: object
+                                    profiles:
+                                    - xpath:
+                                      - device-priority
+                                    validators: []
+                                    spec:
+                                      params:
+                                      - name: device-0
+                                        type: int64
+                                        profiles:
+                                        - xpath:
+                                          - device-0
+                                        validators:
+                                        - type: length
+                                          spec:
+                                            min: 0
+                                            max: 255
+                                        spec: {}
+                                        description: 'Device 0 priority, highest: 0, lowest: 255'
+                                        required: false
+                                      - name: device-1
+                                        type: int64
+                                        profiles:
+                                        - xpath:
+                                          - device-1
+                                        validators:
+                                        - type: length
+                                          spec:
+                                            min: 0
+                                            max: 255
+                                        spec: {}
+                                        description: 'Device 1 priority, highest: 0, lowest: 255'
+                                        required: false
+                                      - name: failover-on-link-down
+                                        type: bool
+                                        profiles:
+                                        - xpath:
+                                          - failover-on-link-down
+                                        validators: []
+                                        spec: {}
+                                        description: 'Failover address if link state is down'
+                                        required: false
+                                      variants: []
+                                    description: 'Virtual device priority'
+                                    required: false
+                                  variants: []
+                                description: 'Floating address bound to one virtual device at any given time'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                              - name: arp-load-sharing
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - arp-load-sharing
+                                validators: []
+                                spec:
+                                  params: []
+                                  variants:
+                                  - name: ip-modulo
+                                    type: object
+                                    profiles:
+                                    - xpath:
+                                      - ip-modulo
+                                    validators: []
+                                    spec: {}
+                                    description: 'IP address modulo number of devices, default option'
+                                    required: false
+                                    codegen_overrides:
+                                      terraform:
+                                        variant_check: ConflictsWith
+                                    variant_group_id: 0
+                                  - name: ip-hash
+                                    type: object
+                                    profiles:
+                                    - xpath:
+                                      - ip-hash
+                                    validators: []
+                                    spec:
+                                      params:
+                                      - name: hash-seed
+                                        type: int64
+                                        profiles:
+                                        - xpath:
+                                          - hash-seed
+                                        validators:
+                                        - type: length
+                                          spec:
+                                            min: 0
+                                            max: 4294967295
+                                        spec: {}
+                                        description: 'User-specified hash seed'
+                                        required: false
+                                      variants: []
+                                    description: 'Hash based on IP address'
+                                    required: false
+                                    codegen_overrides:
+                                      terraform:
+                                        variant_check: ConflictsWith
+                                    variant_group_id: 0
+                                description: 'ARP-based load-sharing'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                        description: 'Interface virtual IP address'
+                        required: false
+                      - name: ipv6
+                        type: list
+                        profiles:
+                        - xpath:
+                          - ipv6
+                          - entry
+                          type: entry
+                        validators: []
+                        spec:
+                          type: object
+                          items:
+                            type: object
+                            spec:
+                              params: []
+                              variants:
+                              - name: floating
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - floating
+                                validators: []
+                                spec:
+                                  params:
+                                  - name: bind-to-active-primary
+                                    type: bool
+                                    profiles:
+                                    - xpath:
+                                      - bind-to-active-primary
+                                    validators: []
+                                    spec: {}
+                                    description: 'Floating IP bound to the Active-Primary device'
+                                    required: false
+                                  - name: device-priority
+                                    type: object
+                                    profiles:
+                                    - xpath:
+                                      - device-priority
+                                    validators: []
+                                    spec:
+                                      params:
+                                      - name: device-0
+                                        type: int64
+                                        profiles:
+                                        - xpath:
+                                          - device-0
+                                        validators:
+                                        - type: length
+                                          spec:
+                                            min: 0
+                                            max: 255
+                                        spec: {}
+                                        description: 'Device 0 priority, highest: 0, lowest: 255'
+                                        required: false
+                                      - name: device-1
+                                        type: int64
+                                        profiles:
+                                        - xpath:
+                                          - device-1
+                                        validators:
+                                        - type: length
+                                          spec:
+                                            min: 0
+                                            max: 255
+                                        spec: {}
+                                        description: 'Device 1 priority, highest: 0, lowest: 255'
+                                        required: false
+                                      - name: failover-on-link-down
+                                        type: bool
+                                        profiles:
+                                        - xpath:
+                                          - failover-on-link-down
+                                        validators: []
+                                        spec: {}
+                                        description: 'Failover address if link state is down'
+                                        required: false
+                                      variants: []
+                                    description: 'Virtual device priority'
+                                    required: false
+                                  variants: []
+                                description: 'Floating address bound to one virtual device at any given time'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                              - name: arp-load-sharing
+                                type: object
+                                profiles:
+                                - xpath:
+                                  - arp-load-sharing
+                                validators: []
+                                spec:
+                                  params: []
+                                  variants:
+                                  - name: ip-modulo
+                                    type: object
+                                    profiles:
+                                    - xpath:
+                                      - ip-modulo
+                                    validators: []
+                                    spec: {}
+                                    description: 'IP address modulo number of devices, default option'
+                                    required: false
+                                    codegen_overrides:
+                                      terraform:
+                                        variant_check: ConflictsWith
+                                    variant_group_id: 0
+                                  - name: ip-hash
+                                    type: object
+                                    profiles:
+                                    - xpath:
+                                      - ip-hash
+                                    validators: []
+                                    spec:
+                                      params:
+                                      - name: hash-seed
+                                        type: int64
+                                        profiles:
+                                        - xpath:
+                                          - hash-seed
+                                        validators:
+                                        - type: length
+                                          spec:
+                                            min: 0
+                                            max: 4294967295
+                                        spec: {}
+                                        description: 'User-specified hash seed'
+                                        required: false
+                                      variants: []
+                                    description: 'Hash based on IP address'
+                                    required: false
+                                    codegen_overrides:
+                                      terraform:
+                                        variant_check: ConflictsWith
+                                    variant_group_id: 0
+                                description: 'ARP-based load-sharing'
+                                required: false
+                                codegen_overrides:
+                                  terraform:
+                                    variant_check: ConflictsWith
+                                variant_group_id: 0
+                        description: 'Interface virtual IPv6 address'
+                        required: false
+                      variants: []
+                description: 'Virtual address configuration'
+                required: false
+              - name: session-owner-selection
+                type: object
+                profiles:
+                - xpath:
+                  - session-owner-selection
+                validators: []
+                spec:
+                  params: []
+                  variants:
+                  - name: primary-device
+                    type: object
+                    profiles:
+                    - xpath:
+                      - primary-device
+                    validators: []
+                    spec: {}
+                    description: 'Session is owned by the device in Active-Primary state'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                  - name: first-packet
+                    type: object
+                    profiles:
+                    - xpath:
+                      - first-packet
+                    validators: []
+                    spec:
+                      params:
+                      - name: session-setup
+                        type: object
+                        profiles:
+                        - xpath:
+                          - session-setup
+                        validators: []
+                        spec:
+                          params: []
+                          variants:
+                          - name: primary-device
+                            type: object
+                            profiles:
+                            - xpath:
+                              - primary-device
+                            validators: []
+                            spec: {}
+                            description: 'Use Active-Primary device to setup session'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                          - name: first-packet
+                            type: object
+                            profiles:
+                            - xpath:
+                              - first-packet
+                            validators: []
+                            spec: {}
+                            description: 'Session is setup by the device that receives the first packet of the session'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                          - name: ip-modulo
+                            type: object
+                            profiles:
+                            - xpath:
+                              - ip-modulo
+                            validators: []
+                            spec: {}
+                            description: 'Use modulo operations on source and destination addresses'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                          - name: ip-hash
+                            type: object
+                            profiles:
+                            - xpath:
+                              - ip-hash
+                            validators: []
+                            spec:
+                              params:
+                              - name: hash-key
+                                type: enum
+                                profiles:
+                                - xpath:
+                                  - hash-key
+                                validators:
+                                - type: values
+                                  spec:
+                                    values:
+                                    - 'source'
+                                    - 'source-and-destination'
+                                spec:
+                                  values:
+                                  - value: 'source'
+                                  - value: 'source-and-destination'
+                                description: 'Address(es) to use as hash key'
+                                required: false
+                              - name: hash-seed
+                                type: int64
+                                profiles:
+                                - xpath:
+                                  - hash-seed
+                                validators:
+                                - type: length
+                                  spec:
+                                    min: 0
+                                    max: 4294967295
+                                spec: {}
+                                description: 'User-specified hash seed'
+                                required: false
+                              variants: []
+                            description: 'Use hashing on source and destination addresses'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                        description: 'Session setup load-sharing options'
+                        required: false
+                      variants: []
+                    description: 'Session is owned by the device that receives the first packet of the session'
+                    required: false
+                    codegen_overrides:
+                      terraform:
+                        variant_check: ConflictsWith
+                    variant_group_id: 0
+                description: 'Firewall session owner selection options'
+                required: false
+              variants: []
+            description: 'HA pair Active-Active mode'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+        description: 'HA pair Operational mode configuration'
+        required: false
+      - name: monitoring
+        type: object
+        profiles:
+        - xpath:
+          - monitoring
+        validators: []
+        spec:
+          params:
+          - name: path-monitoring
+            type: object
+            profiles:
+            - xpath:
+              - path-monitoring
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: failure-condition
+                type: enum
+                profiles:
+                - xpath:
+                  - failure-condition
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'any'
+                    - 'all'
+                spec:
+                  values:
+                  - value: 'any'
+                  - value: 'all'
+                description: 'Condition to determine failure, default any (failure on any path group)'
+                required: false
+              - name: path-group
+                type: object
+                profiles:
+                - xpath:
+                  - path-group
+                validators: []
+                spec:
+                  params:
+                  - name: virtual-wire
+                    type: list
+                    profiles:
+                    - xpath:
+                      - virtual-wire
+                      - entry
+                      type: entry
+                    validators: []
+                    spec:
+                      type: object
+                      items:
+                        type: object
+                        spec:
+                          params:
+                          - name: source-ip
+                            type: string
+                            profiles:
+                            - xpath:
+                              - source-ip
+                            validators: []
+                            spec: {}
+                            description: 'Source IPv4/6 address to send monitoring packet'
+                            required: false
+                          - name: enabled
+                            type: bool
+                            profiles:
+                            - xpath:
+                              - enabled
+                            validators: []
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: failure-condition
+                            type: enum
+                            profiles:
+                            - xpath:
+                              - failure-condition
+                            validators:
+                            - type: values
+                              spec:
+                                values:
+                                - 'any'
+                                - 'all'
+                            spec:
+                              values:
+                              - value: 'any'
+                              - value: 'all'
+                            description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                            required: false
+                          - name: ping-interval
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-interval
+                            validators:
+                            - type: length
+                              spec:
+                                min: 200
+                                max: 60000
+                            spec: {}
+                            description: 'Interval in milliseconds to ping the destination paths, default 200'
+                            required: false
+                          - name: ping-count
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-count
+                            validators:
+                            - type: length
+                              spec:
+                                min: 3
+                                max: 10
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: destination-ip-group
+                            type: list
+                            profiles:
+                            - xpath:
+                              - destination-ip-group
+                              - entry
+                              type: entry
+                            validators: []
+                            spec:
+                              type: object
+                              items:
+                                type: object
+                                spec:
+                                  params:
+                                  - name: destination-ip
+                                    type: list
+                                    profiles:
+                                    - xpath:
+                                      - destination-ip
+                                      type: member
+                                    validators: []
+                                    spec:
+                                      type: string
+                                      items:
+                                        type: string
+                                    description: 'Destination IPv4/6(s) to monitor'
+                                    required: false
+                                  - name: enabled
+                                    type: bool
+                                    profiles:
+                                    - xpath:
+                                      - enabled
+                                    validators: []
+                                    spec: {}
+                                    description: ''
+                                    required: false
+                                  - name: failure-condition
+                                    type: enum
+                                    profiles:
+                                    - xpath:
+                                      - failure-condition
+                                    validators:
+                                    - type: values
+                                      spec:
+                                        values:
+                                        - 'any'
+                                        - 'all'
+                                    spec:
+                                      values:
+                                      - value: 'any'
+                                      - value: 'all'
+                                    description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                                    required: false
+                                  variants: []
+                            description: ''
+                            required: false
+                          variants: []
+                    description: 'Monitor within virtual-wire'
+                    required: false
+                  - name: vlan
+                    type: list
+                    profiles:
+                    - xpath:
+                      - vlan
+                      - entry
+                      type: entry
+                    validators: []
+                    spec:
+                      type: object
+                      items:
+                        type: object
+                        spec:
+                          params:
+                          - name: source-ip
+                            type: string
+                            profiles:
+                            - xpath:
+                              - source-ip
+                            validators: []
+                            spec: {}
+                            description: 'Source IPv4/6 address to send monitoring packet'
+                            required: false
+                          - name: enabled
+                            type: bool
+                            profiles:
+                            - xpath:
+                              - enabled
+                            validators: []
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: failure-condition
+                            type: enum
+                            profiles:
+                            - xpath:
+                              - failure-condition
+                            validators:
+                            - type: values
+                              spec:
+                                values:
+                                - 'any'
+                                - 'all'
+                            spec:
+                              values:
+                              - value: 'any'
+                              - value: 'all'
+                            description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                            required: false
+                          - name: ping-interval
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-interval
+                            validators:
+                            - type: length
+                              spec:
+                                min: 200
+                                max: 60000
+                            spec: {}
+                            description: 'Interval in milliseconds to ping the destination paths, default 200'
+                            required: false
+                          - name: ping-count
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-count
+                            validators:
+                            - type: length
+                              spec:
+                                min: 3
+                                max: 10
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: destination-ip-group
+                            type: list
+                            profiles:
+                            - xpath:
+                              - destination-ip-group
+                              - entry
+                              type: entry
+                            validators: []
+                            spec:
+                              type: object
+                              items:
+                                type: object
+                                spec:
+                                  params:
+                                  - name: destination-ip
+                                    type: list
+                                    profiles:
+                                    - xpath:
+                                      - destination-ip
+                                      type: member
+                                    validators: []
+                                    spec:
+                                      type: string
+                                      items:
+                                        type: string
+                                    description: 'Destination IPv4/6(s) to monitor'
+                                    required: false
+                                  - name: enabled
+                                    type: bool
+                                    profiles:
+                                    - xpath:
+                                      - enabled
+                                    validators: []
+                                    spec: {}
+                                    description: ''
+                                    required: false
+                                  - name: failure-condition
+                                    type: enum
+                                    profiles:
+                                    - xpath:
+                                      - failure-condition
+                                    validators:
+                                    - type: values
+                                      spec:
+                                        values:
+                                        - 'any'
+                                        - 'all'
+                                    spec:
+                                      values:
+                                      - value: 'any'
+                                      - value: 'all'
+                                    description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                                    required: false
+                                  variants: []
+                            description: ''
+                            required: false
+                          variants: []
+                    description: 'Monitor within VLAN'
+                    required: false
+                  - name: virtual-router
+                    type: list
+                    profiles:
+                    - xpath:
+                      - virtual-router
+                      - entry
+                      type: entry
+                    validators: []
+                    spec:
+                      type: object
+                      items:
+                        type: object
+                        spec:
+                          params:
+                          - name: enabled
+                            type: bool
+                            profiles:
+                            - xpath:
+                              - enabled
+                            validators: []
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: failure-condition
+                            type: enum
+                            profiles:
+                            - xpath:
+                              - failure-condition
+                            validators:
+                            - type: values
+                              spec:
+                                values:
+                                - 'any'
+                                - 'all'
+                            spec:
+                              values:
+                              - value: 'any'
+                              - value: 'all'
+                            description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                            required: false
+                          - name: ping-interval
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-interval
+                            validators:
+                            - type: length
+                              spec:
+                                min: 200
+                                max: 60000
+                            spec: {}
+                            description: 'Interval in milliseconds to ping the destination paths, default 200'
+                            required: false
+                          - name: ping-count
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-count
+                            validators:
+                            - type: length
+                              spec:
+                                min: 3
+                                max: 10
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: destination-ip-group
+                            type: list
+                            profiles:
+                            - xpath:
+                              - destination-ip-group
+                              - entry
+                              type: entry
+                            validators: []
+                            spec:
+                              type: object
+                              items:
+                                type: object
+                                spec:
+                                  params:
+                                  - name: destination-ip
+                                    type: list
+                                    profiles:
+                                    - xpath:
+                                      - destination-ip
+                                      type: member
+                                    validators: []
+                                    spec:
+                                      type: string
+                                      items:
+                                        type: string
+                                    description: 'Destination IPv4/6(s) to monitor'
+                                    required: false
+                                  - name: enabled
+                                    type: bool
+                                    profiles:
+                                    - xpath:
+                                      - enabled
+                                    validators: []
+                                    spec: {}
+                                    description: ''
+                                    required: false
+                                  - name: failure-condition
+                                    type: enum
+                                    profiles:
+                                    - xpath:
+                                      - failure-condition
+                                    validators:
+                                    - type: values
+                                      spec:
+                                        values:
+                                        - 'any'
+                                        - 'all'
+                                    spec:
+                                      values:
+                                      - value: 'any'
+                                      - value: 'all'
+                                    description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                                    required: false
+                                  variants: []
+                            description: ''
+                            required: false
+                          variants: []
+                    description: 'Monitor within virtual-router'
+                    required: false
+                  - name: logical-router
+                    type: list
+                    profiles:
+                    - xpath:
+                      - logical-router
+                      - entry
+                      type: entry
+                    validators: []
+                    spec:
+                      type: object
+                      items:
+                        type: object
+                        spec:
+                          params:
+                          - name: enabled
+                            type: bool
+                            profiles:
+                            - xpath:
+                              - enabled
+                            validators: []
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: failure-condition
+                            type: enum
+                            profiles:
+                            - xpath:
+                              - failure-condition
+                            validators:
+                            - type: values
+                              spec:
+                                values:
+                                - 'any'
+                                - 'all'
+                            spec:
+                              values:
+                              - value: 'any'
+                              - value: 'all'
+                            description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                            required: false
+                          - name: ping-interval
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-interval
+                            validators:
+                            - type: length
+                              spec:
+                                min: 200
+                                max: 60000
+                            spec: {}
+                            description: 'Interval in milliseconds to ping the destination paths, default 200'
+                            required: false
+                          - name: ping-count
+                            type: int64
+                            profiles:
+                            - xpath:
+                              - ping-count
+                            validators:
+                            - type: length
+                              spec:
+                                min: 3
+                                max: 10
+                            spec: {}
+                            description: ''
+                            required: false
+                          - name: destination-ip-group
+                            type: list
+                            profiles:
+                            - xpath:
+                              - destination-ip-group
+                              - entry
+                              type: entry
+                            validators: []
+                            spec:
+                              type: object
+                              items:
+                                type: object
+                                spec:
+                                  params:
+                                  - name: destination-ip
+                                    type: list
+                                    profiles:
+                                    - xpath:
+                                      - destination-ip
+                                      type: member
+                                    validators: []
+                                    spec:
+                                      type: string
+                                      items:
+                                        type: string
+                                    description: 'Destination IPv4/6(s) to monitor'
+                                    required: false
+                                  - name: enabled
+                                    type: bool
+                                    profiles:
+                                    - xpath:
+                                      - enabled
+                                    validators: []
+                                    spec: {}
+                                    description: ''
+                                    required: false
+                                  - name: failure-condition
+                                    type: enum
+                                    profiles:
+                                    - xpath:
+                                      - failure-condition
+                                    validators:
+                                    - type: values
+                                      spec:
+                                        values:
+                                        - 'any'
+                                        - 'all'
+                                    spec:
+                                      values:
+                                      - value: 'any'
+                                      - value: 'all'
+                                    description: 'Condition to determine failure, default any (failure on any monitored IP)'
+                                    required: false
+                                  variants: []
+                            description: ''
+                            required: false
+                          variants: []
+                    description: 'Monitor within logical-router'
+                    required: false
+                  variants: []
+                description: 'Monitored path group'
+                required: false
+              variants: []
+            description: 'Path monitoring configuration'
+            required: false
+          - name: link-monitoring
+            type: object
+            profiles:
+            - xpath:
+              - link-monitoring
+            validators: []
+            spec:
+              params:
+              - name: enabled
+                type: bool
+                profiles:
+                - xpath:
+                  - enabled
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              - name: failure-condition
+                type: enum
+                profiles:
+                - xpath:
+                  - failure-condition
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'any'
+                    - 'all'
+                spec:
+                  values:
+                  - value: 'any'
+                  - value: 'all'
+                description: 'Condition to determine failure, default any (failure on any link group)'
+                required: false
+              - name: link-group
+                type: list
+                profiles:
+                - xpath:
+                  - link-group
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params:
+                      - name: enabled
+                        type: bool
+                        profiles:
+                        - xpath:
+                          - enabled
+                        validators: []
+                        spec: {}
+                        description: ''
+                        required: false
+                      - name: failure-condition
+                        type: enum
+                        profiles:
+                        - xpath:
+                          - failure-condition
+                        validators:
+                        - type: values
+                          spec:
+                            values:
+                            - 'any'
+                            - 'all'
+                        spec:
+                          values:
+                          - value: 'any'
+                          - value: 'all'
+                        description: 'Condition to determine failure, default any (failure on any link)'
+                        required: false
+                      - name: interface
+                        type: list
+                        profiles:
+                        - xpath:
+                          - interface
+                          type: member
+                        validators: []
+                        spec:
+                          type: string
+                          items:
+                            type: string
+                        description: 'Interface(s) to monitor'
+                        required: false
+                      variants: []
+                description: 'Monitored link group configuration'
+                required: false
+              variants: []
+            description: 'Link monitoring configuration'
+            required: false
+          variants: []
+        description: 'HA pair and cluster monitoring configuration'
+        required: false
+      variants: []
+    description: 'HA group configuration corresponding HA pair and cluster'
+    required: false
+  variants: []
