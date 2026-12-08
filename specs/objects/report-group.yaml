@@ -327,4 +327,25 @@ spec:
           variants: []
     description: ''
     required: false
-  variants: []
+  variants:
+  - name: predefined
+    type: enum
+    profiles:
+    - xpath:
+      - predefined
+    validators:
+    - type: values
+      spec:
+        values:
+        - 'user-activity-report'
+        - 'saas-application-usage-report'
+    spec:
+      values:
+      - value: 'user-activity-report'
+      - value: 'saas-application-usage-report'
+    description: ''
+    required: false
+    codegen_overrides:
+      terraform:
+        variant_check: ConflictsWith
+    variant_group_id: 0
