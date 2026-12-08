@@ -1139,6 +1139,9 @@ spec:
           variants: []
         description: pre-defined protection rules
         required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
         variant_group_id: 0
       - name: rule
         type: list
@@ -9274,6 +9277,9 @@ spec:
               variants: []
         description: ''
         required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
         variant_group_id: 0
     description: net inspection
     required: false
