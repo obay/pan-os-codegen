@@ -415,4 +415,178 @@ spec:
       variants: []
     description: Specify UDP queries related settings
     required: false
+  - name: encrypted-dns
+    type: object
+    profiles:
+    - xpath:
+      - encrypted-dns
+    validators: []
+    spec:
+      params:
+      - name: client-side-config
+        type: object
+        profiles:
+        - xpath:
+          - client-side-config
+        validators: []
+        spec:
+          params:
+          - name: allowed-dns-types
+            type: object
+            profiles:
+            - xpath:
+              - allowed-dns-types
+            validators: []
+            spec:
+              params:
+              - name: cleartext
+                type: bool
+                profiles:
+                - xpath:
+                  - cleartext
+                validators: []
+                spec: {}
+                description: Cleartext
+                required: false
+              - name: dns-over-https
+                type: bool
+                profiles:
+                - xpath:
+                  - dns-over-https
+                validators: []
+                spec: {}
+                description: DNS over HTTPS
+                required: false
+              - name: dns-over-tls
+                type: bool
+                profiles:
+                - xpath:
+                  - dns-over-tls
+                validators: []
+                spec: {}
+                description: DNS over TLS
+                required: false
+              variants: []
+            description: DNS request types that will be accepted
+            required: false
+          - name: ssl-tls-service-profile
+            type: string
+            profiles:
+            - xpath:
+              - ssl-tls-service-profile
+            validators: []
+            spec: {}
+            description: SSL TLS service profile
+            required: false
+          variants: []
+        description: Client side options
+        required: false
+      - name: enabled
+        type: bool
+        profiles:
+        - xpath:
+          - enabled
+        validators: []
+        spec: {}
+        description: Enable or disable processing of encrypted DNS
+        required: false
+      - name: server-side-config
+        type: object
+        profiles:
+        - xpath:
+          - server-side-config
+        validators: []
+        spec:
+          params:
+          - name: connection-type
+            type: object
+            profiles:
+            - xpath:
+              - connection-type
+            validators: []
+            spec:
+              params: []
+              variants:
+              - name: cleartext
+                type: object
+                profiles:
+                - xpath:
+                  - cleartext
+                validators: []
+                spec: {}
+                description: Connect DNS server using unencrypted cleartext
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: dns-over-https
+                type: object
+                profiles:
+                - xpath:
+                  - dns-over-https
+                validators: []
+                spec: {}
+                description: Connect DNS server with DNS over HTTPS
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: dns-over-tls
+                type: object
+                profiles:
+                - xpath:
+                  - dns-over-tls
+                validators: []
+                spec: {}
+                description: Connect DNS server with DNS over TLS
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: origin
+                type: object
+                profiles:
+                - xpath:
+                  - origin
+                validators: []
+                spec: {}
+                description: Connect DNS server using the client's DNS connection type
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+            description: DNS type used for the DNS server connection
+            required: false
+          - name: enable-fallback
+            type: bool
+            profiles:
+            - xpath:
+              - enable-fallback
+            validators: []
+            spec: {}
+            description: Fall back to cleartext when encrypted DNS fails
+            required: false
+          - name: tcp-timeout
+            type: int64
+            profiles:
+            - xpath:
+              - tcp-timeout
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 10
+            spec: {}
+            description: Seconds after which the TCP connection times out
+            required: false
+          variants: []
+        description: Server side options
+        required: false
+      variants: []
+    description: Encrypted DNS
+    required: false
   variants: []
