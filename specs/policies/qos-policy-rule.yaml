@@ -411,21 +411,7 @@ spec:
       - dscp-tos
     validators: []
     spec:
-      params: []
-      variants:
-      - name: any
-        type: object
-        profiles:
-        - xpath:
-          - any
-        validators: []
-        spec: {}
-        description: 'any codepoint'
-        required: false
-        codegen_overrides:
-          terraform:
-            variant_check: ConflictsWith
-        variant_group_id: 0
+      params:
       - name: codepoints
         type: list
         profiles:
@@ -659,6 +645,16 @@ spec:
                     variant_check: ConflictsWith
                 variant_group_id: 0
         description: ''
+        required: false
+      variants:
+      - name: any
+        type: object
+        profiles:
+        - xpath:
+          - any
+        validators: []
+        spec: {}
+        description: 'any codepoint'
         required: false
         codegen_overrides:
           terraform:
