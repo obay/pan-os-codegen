@@ -1,0 +1,410 @@
+name: QoS Interface
+terraform_provider_config:
+  description: QoS Interface
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: qos_interface
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - network
+  - qos
+  - iface
+panos_xpath:
+  path:
+  - network
+  - qos
+  - interface
+  vars: []
+locations:
+- name: ngfw
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific NGFW device
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: Specific Panorama template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template stack
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: enabled
+    type: bool
+    profiles:
+    - xpath:
+      - enabled
+    validators: []
+    spec: {}
+    description: 'Turn on QoS feature on this interface'
+    required: false
+  - name: interface-bandwidth
+    type: object
+    profiles:
+    - xpath:
+      - interface-bandwidth
+    validators: []
+    spec:
+      params:
+      - name: egress-max
+        type: string
+        profiles:
+        - xpath:
+          - egress-max
+        validators: []
+        spec: {}
+        description: 'max bandwidth in mbps'
+        required: false
+      variants: []
+    description: 'interface bandwidth in mega-bit per second'
+    required: false
+  - name: tunnel-traffic
+    type: object
+    profiles:
+    - xpath:
+      - tunnel-traffic
+    validators: []
+    spec:
+      params:
+      - name: groups
+        type: list
+        profiles:
+        - xpath:
+          - groups
+          - entry
+          type: entry
+        validators: []
+        spec:
+          type: object
+          items:
+            type: object
+            spec:
+              params:
+              - name: members
+                type: list
+                profiles:
+                - xpath:
+                  - members
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params:
+                      - name: qos-profile
+                        type: string
+                        profiles:
+                        - xpath:
+                          - qos-profile
+                        validators: []
+                        spec: {}
+                        description: 'apply QoS profile for traffic go through the tunnel interface'
+                        required: false
+                      variants: []
+                description: 'specify QoS setting for traffic go through given tunnel interface'
+                required: false
+              variants: []
+        description: 'QoS setting for tunneled traffic'
+        required: false
+      - name: default-group
+        type: object
+        profiles:
+        - xpath:
+          - default-group
+        validators: []
+        spec:
+          params:
+          - name: per-tunnel-qos-profile
+            type: string
+            profiles:
+            - xpath:
+              - per-tunnel-qos-profile
+            validators: []
+            spec: {}
+            description: 'apply QoS profile for traffic go through each tunnel interface'
+            required: false
+          variants: []
+        description: 'QoS setting for tunneled traffic without specified QoS settings'
+        required: false
+      - name: bandwidth
+        type: object
+        profiles:
+        - xpath:
+          - bandwidth
+        validators: []
+        spec:
+          params:
+          - name: egress-max
+            type: string
+            profiles:
+            - xpath:
+              - egress-max
+            validators: []
+            spec: {}
+            description: 'max sending bandwidth in mbps'
+            required: false
+          - name: egress-guaranteed
+            type: string
+            profiles:
+            - xpath:
+              - egress-guaranteed
+            validators: []
+            spec: {}
+            description: 'guaranteed sending bandwidth in mbps'
+            required: false
+          variants: []
+        description: 'bandwidth of all tunnel traffic in mega-bit per second'
+        required: false
+      variants: []
+    description: 'QoS setting for tunneled traffic'
+    required: false
+  - name: regular-traffic
+    type: object
+    profiles:
+    - xpath:
+      - regular-traffic
+    validators: []
+    spec:
+      params:
+      - name: groups
+        type: list
+        profiles:
+        - xpath:
+          - groups
+          - entry
+          type: entry
+        validators: []
+        spec:
+          type: object
+          items:
+            type: object
+            spec:
+              params:
+              - name: members
+                type: list
+                profiles:
+                - xpath:
+                  - members
+                  - entry
+                  type: entry
+                validators: []
+                spec:
+                  type: object
+                  items:
+                    type: object
+                    spec:
+                      params:
+                      - name: qos-profile
+                        type: string
+                        profiles:
+                        - xpath:
+                          - qos-profile
+                        validators: []
+                        spec: {}
+                        description: 'apply QoS profile for traffic go through the group of hosts'
+                        required: false
+                      - name: match
+                        type: object
+                        profiles:
+                        - xpath:
+                          - match
+                        validators: []
+                        spec:
+                          params:
+                          - name: local-address
+                            type: object
+                            profiles:
+                            - xpath:
+                              - local-address
+                            validators: []
+                            spec:
+                              params:
+                              - name: interface
+                                type: string
+                                profiles:
+                                - xpath:
+                                  - interface
+                                validators: []
+                                spec: {}
+                                description: 'local side interface'
+                                required: false
+                              - name: destination_interface
+                                type: string
+                                profiles:
+                                - xpath:
+                                  - destination_interface
+                                validators: []
+                                spec: {}
+                                description: 'destination interface'
+                                required: false
+                              - name: address
+                                type: list
+                                profiles:
+                                - xpath:
+                                  - address
+                                  type: member
+                                validators: []
+                                spec:
+                                  type: string
+                                  items:
+                                    type: string
+                                description: ''
+                                required: false
+                              variants: []
+                            description: 'matching address on local side'
+                            required: false
+                          variants: []
+                        description: 'specify matching criteria for the QoS entity'
+                        required: false
+                      variants: []
+                description: 'specify QoS setting for traffic go through given group of hosts'
+                required: false
+              variants: []
+        description: 'QoS setting for regular traffic'
+        required: false
+      - name: default-group
+        type: object
+        profiles:
+        - xpath:
+          - default-group
+        validators: []
+        spec:
+          params:
+          - name: qos-profile
+            type: string
+            profiles:
+            - xpath:
+              - qos-profile
+            validators: []
+            spec: {}
+            description: 'apply QoS profile for aggregated traffic'
+            required: false
+          variants: []
+        description: 'QoS setting for regular traffic without specified QoS settings'
+        required: false
+      - name: bandwidth
+        type: object
+        profiles:
+        - xpath:
+          - bandwidth
+        validators: []
+        spec:
+          params:
+          - name: egress-max
+            type: string
+            profiles:
+            - xpath:
+              - egress-max
+            validators: []
+            spec: {}
+            description: 'max sending bandwidth in mbps'
+            required: false
+          - name: egress-guaranteed
+            type: string
+            profiles:
+            - xpath:
+              - egress-guaranteed
+            validators: []
+            spec: {}
+            description: 'guaranteed sending bandwidth in mbps'
+            required: false
+          variants: []
+        description: 'bandwidth of all regular traffic in mega-bit per second'
+        required: false
+      variants: []
+    description: 'QoS setting for regular traffic'
+    required: false
+  variants: []
