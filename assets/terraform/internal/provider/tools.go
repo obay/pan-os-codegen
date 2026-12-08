@@ -301,3 +301,18 @@ func MapToTypesObject(data map[string]interface{}, schemaAttr rsschema.Attribute
 	}
 	return obj, nil
 }
+
+// IsDeviceEncryptedValue reports whether a value is already in the form PAN-OS
+// stores secrets in: an encrypted blob ("-AQ==...") or a crypt(3) password hash
+// ("$1$...", "$5$...", "$6$..."). Such values are written to the device as-is.
+func IsDeviceEncryptedValue(value string) bool {
+	if strings.HasPrefix(value, "-AQ==") {
+		return true
+	}
+	for _, prefix := range []string{"$1$", "$5$", "$6$"} {
+		if strings.HasPrefix(value, prefix) {
+			return true
+		}
+	}
+	return false
+}

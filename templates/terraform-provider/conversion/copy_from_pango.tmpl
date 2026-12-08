@@ -231,8 +231,10 @@ var {{ .TerraformName.LowerCamelCase }}_list types.Set
 		} else if value, found := ev.GetPlaintextValue(valueKey); found {
 			{{ .TerraformName.LowerCamelCase }}_value = types.StringValue(value)
 		} else {
-			diags.AddWarning("Failed to read plaintext value from encrypted state, fallback value used", fmt.Sprintf("Missing plaintext value for %s", valueKey))
-			{{ .TerraformName.LowerCamelCase }}_value = types.StringValue("[PLAINTEXT-VALUE-MISSING]")
+			// No plaintext is known (for example after import): keep the value
+			// in the device's own encrypted or hashed form. PAN-OS accepts that
+			// form on write and stores it unchanged.
+			{{ .TerraformName.LowerCamelCase }}_value = types.StringPointerValue(obj.{{ .PangoName.CamelCase }})
 		}
 
 		if !ev.PreferServerState() {
@@ -268,8 +270,10 @@ var {{ .TerraformName.LowerCamelCase }}_list types.Set
 		} else if value, found := ev.GetPlaintextValue(valueKey); found {
 			{{ .TerraformName.LowerCamelCase }}_value = types.StringValue(value)
 		} else {
-			diags.AddWarning("Failed to read plaintext value from encrypted state, fallback value used", fmt.Sprintf("Missing plaintext value for %s", valueKey))
-			{{ .TerraformName.LowerCamelCase }}_value = types.StringValue("[PLAINTEXT-VALUE-MISSING]")
+			// No plaintext is known (for example after import): keep the value
+			// in the device's own encrypted or hashed form. PAN-OS accepts that
+			// form on write and stores it unchanged.
+			{{ .TerraformName.LowerCamelCase }}_value = types.StringPointerValue(obj.{{ .PangoName.CamelCase }})
 		}
 
 		if !ev.PreferServerState() {
