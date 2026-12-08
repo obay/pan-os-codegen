@@ -116,6 +116,17 @@ func conditionallyAddValidators(manager *imports.Manager, spec *properties.Norma
 		manager.AddHashicorpImport("github.com/hashicorp/terraform-plugin-framework/schema/validator", "")
 	}
 
+	// Every nested object model gets a ValidateConfig(..., path path.Path)
+	// method, so a single-location spec without variants still needs path.
+	if spec.TerraformProviderConfig.SkipResource {
+		return
+	}
+	for _, param := range spec.Spec.Params {
+		if param.Spec != nil {
+			manager.AddHashicorpImport("github.com/hashicorp/terraform-plugin-framework/path", "")
+			break
+		}
+	}
 }
 
 // conditionallyAddModifiers adds plan modifier imports if the spec has locations.

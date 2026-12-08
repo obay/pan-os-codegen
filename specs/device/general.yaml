@@ -1982,4 +1982,44 @@ spec:
           variants: []
     description: 'Schedule for exporting configuration bundles'
     required: false
+  - name: speed-duplex
+    type: enum
+    profiles:
+    - xpath:
+      - speed-duplex
+    validators:
+    - type: values
+      spec:
+        values:
+        - auto-negotiate
+        - 10Mbps-half-duplex
+        - 10Mbps-full-duplex
+        - 100Mbps-half-duplex
+        - 100Mbps-full-duplex
+        - 1Gbps-half-duplex
+        - 1Gbps-full-duplex
+    spec:
+      values:
+      - value: auto-negotiate
+      - value: 10Mbps-half-duplex
+      - value: 10Mbps-full-duplex
+      - value: 100Mbps-half-duplex
+      - value: 100Mbps-full-duplex
+      - value: 1Gbps-half-duplex
+      - value: 1Gbps-full-duplex
+    description: Speed and duplex for the management interface
+    required: false
+  - name: mtu
+    type: int64
+    profiles:
+    - xpath:
+      - mtu
+    validators:
+    - type: length
+      spec:
+        min: 576
+        max: 9216
+    spec: {}
+    description: Maximum Transmission Unit for the management interface
+    required: false
   variants: []

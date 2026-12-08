@@ -20,6 +20,18 @@ panos_xpath:
   - admin-role
   vars: []
 locations:
+- name: shared
+  xpath:
+    path:
+    - config
+    - shared
+    vars: []
+  description: Located in the firewall shared configuration
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
 - name: template
   xpath:
     path:
