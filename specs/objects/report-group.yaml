@@ -1,0 +1,330 @@
+name: Report Group
+terraform_provider_config:
+  description: Report Group
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: report_group
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - objects
+  - reportgroup
+panos_xpath:
+  path:
+  - report-group
+  vars: []
+locations:
+- name: shared
+  xpath:
+    path:
+    - config
+    - shared
+    vars: []
+  description: Panorama shared object
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: device-group
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - device-group
+    - $device_group
+    vars:
+    - name: panorama_device
+      description: Panorama device name
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: device_group
+      description: Device Group name
+      required: true
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The device group name cannot be "shared". Use the "shared" location
+              instead
+      type: entry
+      location_filter: true
+  description: Located in a specific Device Group
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: title-page
+    type: bool
+    profiles:
+    - xpath:
+      - title-page
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: custom-widget
+    type: list
+    profiles:
+    - xpath:
+      - custom-widget
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params: []
+          variants:
+          - name: predefined-report
+            type: string
+            profiles:
+            - xpath:
+              - predefined-report
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: custom-report
+            type: string
+            profiles:
+            - xpath:
+              - custom-report
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: pdf-summary-report
+            type: string
+            profiles:
+            - xpath:
+              - pdf-summary-report
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: log-view
+            type: string
+            profiles:
+            - xpath:
+              - log-view
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: csv
+            type: string
+            profiles:
+            - xpath:
+              - csv
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: ''
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+    description: ''
+    required: false
+  - name: all
+    type: list
+    profiles:
+    - xpath:
+      - all
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: include-user-groups-info
+            type: bool
+            profiles:
+            - xpath:
+              - include-user-groups-info
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: user-groups
+            type: list
+            profiles:
+            - xpath:
+              - user-groups
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'user-groups'
+            required: false
+          variants: []
+    description: ''
+    required: false
+  - name: selected-zone
+    type: list
+    profiles:
+    - xpath:
+      - selected-zone
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: include-user-groups-info
+            type: bool
+            profiles:
+            - xpath:
+              - include-user-groups-info
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: user-groups
+            type: list
+            profiles:
+            - xpath:
+              - user-groups
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'user-groups'
+            required: false
+          - name: zone
+            type: string
+            profiles:
+            - xpath:
+              - zone
+            validators:
+            - type: length
+              spec:
+                max: 31
+            spec: {}
+            description: ''
+            required: false
+          variants: []
+    description: ''
+    required: false
+  - name: selected-user-group
+    type: list
+    profiles:
+    - xpath:
+      - selected-user-group
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: user-group
+            type: string
+            profiles:
+            - xpath:
+              - user-group
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: 'user-group'
+            required: false
+          variants: []
+    description: ''
+    required: false
+  - name: variable
+    type: list
+    profiles:
+    - xpath:
+      - variable
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: value
+            type: string
+            profiles:
+            - xpath:
+              - value
+            validators:
+            - type: length
+              spec:
+                max: 128
+            spec: {}
+            description: ''
+            required: false
+          variants: []
+    description: ''
+    required: false
+  variants: []
