@@ -1,0 +1,250 @@
+name: PDF Summary Report
+terraform_provider_config:
+  description: PDF Summary Report
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: pdf_summary_report
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - objects
+  - pdfsummaryreport
+panos_xpath:
+  path:
+  - pdf-summary-report
+  vars: []
+locations:
+- name: shared
+  xpath:
+    path:
+    - config
+    - shared
+    vars: []
+  description: Panorama shared object
+  devices:
+  - panorama
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: device-group
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - device-group
+    - $device_group
+    vars:
+    - name: panorama_device
+      description: Panorama device name
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: device_group
+      description: Device Group name
+      required: true
+      validators:
+      - type: not-values
+        spec:
+          values:
+          - value: shared
+            error: The device group name cannot be "shared". Use the "shared" location
+              instead
+      type: entry
+      location_filter: true
+  description: Located in a specific Device Group
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: header
+    type: object
+    profiles:
+    - xpath:
+      - header
+    validators: []
+    spec:
+      params:
+      - name: caption
+        type: string
+        profiles:
+        - xpath:
+          - caption
+        validators:
+        - type: length
+          spec:
+            max: 127
+        spec: {}
+        description: 'Caption for the layout'
+        required: false
+      variants: []
+    description: 'Header information for PDF summary layout'
+    required: false
+  - name: footer
+    type: object
+    profiles:
+    - xpath:
+      - footer
+    validators: []
+    spec:
+      params:
+      - name: note
+        type: string
+        profiles:
+        - xpath:
+          - note
+        validators:
+        - type: length
+          spec:
+            max: 127
+        spec: {}
+        description: 'static string to be printed as a note'
+        required: false
+      variants: []
+    description: 'Footer information for PDF summary layout'
+    required: false
+  - name: predefined-widget
+    type: list
+    profiles:
+    - xpath:
+      - predefined-widget
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: chart-type
+            type: enum
+            profiles:
+            - xpath:
+              - chart-type
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'pie'
+                - 'line'
+                - 'bar'
+                - 'table'
+            spec:
+              values:
+              - value: 'pie'
+              - value: 'line'
+              - value: 'bar'
+              - value: 'table'
+            description: ''
+            required: false
+          - name: row
+            type: int64
+            profiles:
+            - xpath:
+              - row
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 6
+            spec: {}
+            description: ''
+            required: false
+          - name: column
+            type: int64
+            profiles:
+            - xpath:
+              - column
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 3
+            spec: {}
+            description: ''
+            required: false
+          variants: []
+    description: 'Report widget layout information'
+    required: false
+  - name: custom-widget
+    type: list
+    profiles:
+    - xpath:
+      - custom-widget
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: chart-type
+            type: enum
+            profiles:
+            - xpath:
+              - chart-type
+            validators:
+            - type: values
+              spec:
+                values:
+                - 'pie'
+                - 'line'
+                - 'bar'
+                - 'table'
+            spec:
+              values:
+              - value: 'pie'
+              - value: 'line'
+              - value: 'bar'
+              - value: 'table'
+            description: ''
+            required: false
+          - name: row
+            type: int64
+            profiles:
+            - xpath:
+              - row
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 6
+            spec: {}
+            description: ''
+            required: false
+          - name: column
+            type: int64
+            profiles:
+            - xpath:
+              - column
+            validators:
+            - type: length
+              spec:
+                min: 1
+                max: 3
+            spec: {}
+            description: ''
+            required: false
+          variants: []
+    description: 'Report widget layout information'
+    required: false
+  variants: []
