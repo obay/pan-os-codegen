@@ -1,0 +1,514 @@
+name: GlobalProtect Site-to-Site Tunnel
+terraform_provider_config:
+  description: GlobalProtect Site-to-Site Tunnel
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: globalprotect_site_to_site_tunnel
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - network
+  - tunnel
+  - gpsitetosite
+panos_xpath:
+  path:
+  - network
+  - tunnel
+  - global-protect-site-to-site
+  vars: []
+locations:
+- name: ngfw
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific NGFW device
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: Specific Panorama template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template stack
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: tunnel-interface
+    type: string
+    profiles:
+    - xpath:
+      - tunnel-interface
+    validators: []
+    spec: {}
+    description: 'to apply GlobalProtect site to site tunnels to tunnel interface'
+    required: false
+  - name: hw-acceleration
+    type: enum
+    profiles:
+    - xpath:
+      - hw-acceleration
+    validators:
+    - type: values
+      spec:
+        values:
+        - 'none'
+        - 'assist'
+    spec:
+      values:
+      - value: 'none'
+      - value: 'assist'
+    description: 'hardware acceleration'
+    required: false
+  - name: local-address
+    type: object
+    profiles:
+    - xpath:
+      - local-address
+    validators: []
+    spec:
+      params:
+      - name: ip-address-family
+        type: enum
+        profiles:
+        - xpath:
+          - ip-address-family
+        validators:
+        - type: values
+          spec:
+            values:
+            - 'ipv4'
+            - 'ipv6'
+            - 'ipv4_ipv6'
+        spec:
+          values:
+          - value: 'ipv4'
+          - value: 'ipv6'
+          - value: 'ipv4_ipv6'
+        description: 'specify the family of the local address'
+        required: false
+      - name: interface
+        type: string
+        profiles:
+        - xpath:
+          - interface
+        validators: []
+        spec: {}
+        description: 'local gateway end-point'
+        required: false
+      variants:
+      - name: ip
+        type: object
+        profiles:
+        - xpath:
+          - ip
+        validators: []
+        spec:
+          params:
+          - name: ipv4
+            type: string
+            profiles:
+            - xpath:
+              - ipv4
+            validators: []
+            spec: {}
+            description: 'IPv4 address'
+            required: false
+          - name: ipv6
+            type: string
+            profiles:
+            - xpath:
+              - ipv6
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: 'IPv6 address'
+            required: false
+          variants: []
+        description: 'specify exact IP address if interface has multiple addresses'
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+      - name: floating-ip
+        type: object
+        profiles:
+        - xpath:
+          - floating-ip
+        validators: []
+        spec:
+          params:
+          - name: ipv4
+            type: string
+            profiles:
+            - xpath:
+              - ipv4
+            validators: []
+            spec: {}
+            description: 'Floating IP address'
+            required: false
+          - name: ipv6
+            type: string
+            profiles:
+            - xpath:
+              - ipv6
+            validators:
+            - type: length
+              spec:
+                max: 63
+            spec: {}
+            description: 'Floating IPv6 address'
+            required: false
+          variants: []
+        description: 'Floating IP address in HA Active-Active configuration'
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+    description: 'Tunnel local IP configuration'
+    required: false
+  - name: client
+    type: object
+    profiles:
+    - xpath:
+      - client
+    validators: []
+    spec:
+      params:
+      - name: config-refresh-interval
+        type: int64
+        profiles:
+        - xpath:
+          - config-refresh-interval
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 48
+        spec: {}
+        description: 'GlobalProtect gateway configuration refresh interval in hours'
+        required: false
+      - name: ip-pool
+        type: list
+        profiles:
+        - xpath:
+          - ip-pool
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: 'ip subnets or ranges'
+        required: false
+      - name: inheritance
+        type: object
+        profiles:
+        - xpath:
+          - inheritance
+        validators: []
+        spec:
+          params:
+          - name: source
+            type: string
+            profiles:
+            - xpath:
+              - source
+            validators: []
+            spec: {}
+            description: 'Dynamic interface'
+            required: false
+          variants: []
+        description: 'Inheritance'
+        required: false
+      - name: dns-server
+        type: object
+        profiles:
+        - xpath:
+          - dns-server
+        validators: []
+        spec:
+          params:
+          - name: primary
+            type: string
+            profiles:
+            - xpath:
+              - primary
+            validators: []
+            spec: {}
+            description: 'DNS primary server ip address'
+            required: false
+          - name: secondary
+            type: string
+            profiles:
+            - xpath:
+              - secondary
+            validators: []
+            spec: {}
+            description: 'DNS secondary server ip address'
+            required: false
+          variants: []
+        description: 'DNS server ip address'
+        required: false
+      - name: dns-suffix-inherited
+        type: bool
+        profiles:
+        - xpath:
+          - dns-suffix-inherited
+        validators: []
+        spec: {}
+        description: 'Enable dns-suffix inheritance from dynamic interface'
+        required: false
+      - name: dns-suffix
+        type: list
+        profiles:
+        - xpath:
+          - dns-suffix
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: 'DNS suffix for client'
+        required: false
+      - name: split-tunneling
+        type: object
+        profiles:
+        - xpath:
+          - split-tunneling
+        validators: []
+        spec:
+          params:
+          - name: access-route
+            type: list
+            profiles:
+            - xpath:
+              - access-route
+              type: member
+            validators: []
+            spec:
+              type: string
+              items:
+                type: string
+            description: 'subnets need to be accessed by GlobalProtect Satellites'
+            required: false
+          variants: []
+        description: 'split tunneling settings'
+        required: false
+      - name: tunnel-monitor
+        type: object
+        profiles:
+        - xpath:
+          - tunnel-monitor
+        validators: []
+        spec:
+          params:
+          - name: enable
+            type: bool
+            profiles:
+            - xpath:
+              - enable
+            validators: []
+            spec: {}
+            description: 'Enable tunnel monitoring on this tunnel'
+            required: false
+          - name: destination-ip
+            type: string
+            profiles:
+            - xpath:
+              - destination-ip
+            validators: []
+            spec: {}
+            description: 'Destination IP to send ICMP probe'
+            required: false
+          - name: destination-ipv6
+            type: string
+            profiles:
+            - xpath:
+              - destination-ipv6
+            validators: []
+            spec: {}
+            description: 'Destination IPv6 to send ICMP probe'
+            required: false
+          - name: tunnel-monitor-profile
+            type: string
+            profiles:
+            - xpath:
+              - tunnel-monitor-profile
+            validators: []
+            spec: {}
+            description: 'monitoring action'
+            required: false
+          variants: []
+        description: 'Monitor tunnel status'
+        required: false
+      - name: ipsec-crypto-profile
+        type: string
+        profiles:
+        - xpath:
+          - ipsec-crypto-profile
+        validators: []
+        spec: {}
+        description: 'IPSec crypto profile name'
+        required: false
+      - name: accept-published-routes
+        type: bool
+        profiles:
+        - xpath:
+          - accept-published-routes
+        validators: []
+        spec: {}
+        description: 'Whether Gateway should accept routes published by Satellite'
+        required: false
+      - name: valid-networks
+        type: list
+        profiles:
+        - xpath:
+          - valid-networks
+          type: member
+        validators: []
+        spec:
+          type: string
+          items:
+            type: string
+        description: 'List of valid networks allowed by the Global Protect Gateway'
+        required: false
+      - name: anti-replay
+        type: bool
+        profiles:
+        - xpath:
+          - anti-replay
+        validators: []
+        spec: {}
+        description: 'Enable Anti-Replay check on this tunnel'
+        required: false
+      - name: anti-replay-window
+        type: enum
+        profiles:
+        - xpath:
+          - anti-replay-window
+        validators:
+        - type: values
+          spec:
+            values:
+            - '64'
+            - '128'
+            - '256'
+            - '512'
+            - '1024'
+            - '2048'
+            - '4096'
+        spec:
+          values:
+          - value: '64'
+          - value: '128'
+          - value: '256'
+          - value: '512'
+          - value: '1024'
+          - value: '2048'
+          - value: '4096'
+        description: '64,128,256,512,1024,2048,4096'
+        required: false
+      - name: copy-tos
+        type: bool
+        profiles:
+        - xpath:
+          - copy-tos
+        validators: []
+        spec: {}
+        description: 'Copy IP TOS bits from inner packet to IPSec packet (not recommended)'
+        required: false
+      variants: []
+    description: 'GlobalProtect site to site configuration'
+    required: false
+  variants: []
