@@ -1,0 +1,230 @@
+name: LLDP Settings
+terraform_provider_config:
+  description: LLDP Settings
+  skip_resource: false
+  skip_datasource: false
+  resource_type: config
+  resource_variants:
+  - singular
+  suffix: lldp_settings
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - network
+  - lldp
+panos_xpath:
+  path:
+  - network
+  - lldp
+  vars: []
+locations:
+- name: ngfw
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific NGFW device
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: Specific Panorama template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template stack
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries: []
+spec:
+  params:
+  - name: enable
+    type: bool
+    profiles:
+    - xpath:
+      - enable
+    validators: []
+    spec: {}
+    description: ''
+    required: false
+  - name: transmit-interval
+    type: int64
+    profiles:
+    - xpath:
+      - transmit-interval
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 3600
+    spec: {}
+    description: ''
+    required: false
+  - name: transmit-delay
+    type: int64
+    profiles:
+    - xpath:
+      - transmit-delay
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 600
+    spec: {}
+    description: ''
+    required: false
+  - name: hold-time-multiple
+    type: int64
+    profiles:
+    - xpath:
+      - hold-time-multiple
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 100
+    spec: {}
+    description: ''
+    required: false
+  - name: notification-interval
+    type: int64
+    profiles:
+    - xpath:
+      - notification-interval
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 3600
+    spec: {}
+    description: ''
+    required: false
+  - name: tx-credit-max
+    type: int64
+    profiles:
+    - xpath:
+      - tx-credit-max
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 10
+    spec: {}
+    description: ''
+    required: false
+  - name: tx-fast-init
+    type: int64
+    profiles:
+    - xpath:
+      - tx-fast-init
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 8
+    spec: {}
+    description: ''
+    required: false
+  - name: reinit-delay
+    type: int64
+    profiles:
+    - xpath:
+      - reinit-delay
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 10
+    spec: {}
+    description: ''
+    required: false
+  - name: msg-fast-tx
+    type: int64
+    profiles:
+    - xpath:
+      - msg-fast-tx
+    validators:
+    - type: length
+      spec:
+        min: 1
+        max: 3600
+    spec: {}
+    description: ''
+    required: false
+  variants: []
