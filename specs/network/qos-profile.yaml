@@ -1,0 +1,352 @@
+name: QoS Profile
+terraform_provider_config:
+  description: QoS Profile
+  skip_resource: false
+  skip_datasource: false
+  resource_type: entry
+  resource_variants:
+  - singular
+  suffix: qos_profile
+  plural_suffix: ''
+  plural_name: ''
+  plural_description: ''
+  custom_validation: false
+go_sdk_config:
+  skip: false
+  package:
+  - network
+  - qos
+  - profile
+panos_xpath:
+  path:
+  - network
+  - qos
+  - profile
+  vars: []
+locations:
+- name: ngfw
+  xpath:
+    path:
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific NGFW device
+  devices:
+  - ngfw
+  validators: []
+  required: false
+  read_only: false
+- name: template
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template
+    - $template
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template
+      description: Specific Panorama template
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+- name: template-stack
+  xpath:
+    path:
+    - config
+    - devices
+    - $panorama_device
+    - template-stack
+    - $template_stack
+    - config
+    - devices
+    - $ngfw_device
+    vars:
+    - name: panorama_device
+      description: Specific Panorama device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+    - name: template_stack
+      description: Specific Panorama template stack
+      required: true
+      validators: []
+      type: entry
+    - name: ngfw_device
+      description: The NGFW device
+      required: false
+      default: localhost.localdomain
+      validators: []
+      type: entry
+  description: Located in a specific template stack
+  devices:
+  - panorama
+  validators: []
+  required: false
+  read_only: false
+entries:
+- name: name
+  description: ''
+  validators: []
+spec:
+  params:
+  - name: aggregate-bandwidth
+    type: object
+    profiles:
+    - xpath:
+      - aggregate-bandwidth
+    validators: []
+    spec:
+      params:
+      - name: egress-max
+        type: string
+        profiles:
+        - xpath:
+          - egress-max
+        validators: []
+        spec: {}
+        description: 'max sending bandwidth in mbps'
+        required: false
+      - name: egress-guaranteed
+        type: string
+        profiles:
+        - xpath:
+          - egress-guaranteed
+        validators: []
+        spec: {}
+        description: 'guaranteed sending bandwidth in mbps'
+        required: false
+      variants: []
+    description: 'aggregate bandwidth of all classes in mega-bit per second'
+    required: false
+  - name: class-bandwidth-type
+    type: object
+    profiles:
+    - xpath:
+      - class-bandwidth-type
+    validators: []
+    spec:
+      params: []
+      variants:
+      - name: mbps
+        type: object
+        profiles:
+        - xpath:
+          - mbps
+        validators: []
+        spec:
+          params:
+          - name: class
+            type: list
+            profiles:
+            - xpath:
+              - class
+              - entry
+              type: entry
+            validators: []
+            spec:
+              type: object
+              items:
+                type: object
+                spec:
+                  params:
+                  - name: priority
+                    type: enum
+                    profiles:
+                    - xpath:
+                      - priority
+                    validators:
+                    - type: values
+                      spec:
+                        values:
+                        - 'real-time'
+                        - 'high'
+                        - 'medium'
+                        - 'low'
+                    spec:
+                      values:
+                      - value: 'real-time'
+                      - value: 'high'
+                      - value: 'medium'
+                      - value: 'low'
+                    description: 'traffic class priority'
+                    required: false
+                  - name: class-bandwidth
+                    type: object
+                    profiles:
+                    - xpath:
+                      - class-bandwidth
+                    validators: []
+                    spec:
+                      params:
+                      - name: egress-max
+                        type: string
+                        profiles:
+                        - xpath:
+                          - egress-max
+                        validators: []
+                        spec: {}
+                        description: 'max sending bandwidth in mbps'
+                        required: false
+                      - name: egress-guaranteed
+                        type: string
+                        profiles:
+                        - xpath:
+                          - egress-guaranteed
+                        validators: []
+                        spec: {}
+                        description: 'guaranteed sending bandwidth in mbps'
+                        required: false
+                      variants: []
+                    description: 'class bandwidth in mega-bit per second'
+                    required: false
+                  - name: round-trip-time
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - round-trip-time
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 1000
+                    spec: {}
+                    description: 'estimated average round trip time (in milli-seconds) for network path'
+                    required: false
+                  variants: []
+            description: 'QoS setting for traffic classes'
+            required: false
+          variants: []
+        description: 'classes bandwidths in mega-bit per second'
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+      - name: percentage
+        type: object
+        profiles:
+        - xpath:
+          - percentage
+        validators: []
+        spec:
+          params:
+          - name: class
+            type: list
+            profiles:
+            - xpath:
+              - class
+              - entry
+              type: entry
+            validators: []
+            spec:
+              type: object
+              items:
+                type: object
+                spec:
+                  params:
+                  - name: priority
+                    type: enum
+                    profiles:
+                    - xpath:
+                      - priority
+                    validators:
+                    - type: values
+                      spec:
+                        values:
+                        - 'real-time'
+                        - 'high'
+                        - 'medium'
+                        - 'low'
+                    spec:
+                      values:
+                      - value: 'real-time'
+                      - value: 'high'
+                      - value: 'medium'
+                      - value: 'low'
+                    description: 'traffic class priority'
+                    required: false
+                  - name: class-bandwidth
+                    type: object
+                    profiles:
+                    - xpath:
+                      - class-bandwidth
+                    validators: []
+                    spec:
+                      params:
+                      - name: egress-max
+                        type: string
+                        profiles:
+                        - xpath:
+                          - egress-max
+                        validators: []
+                        spec: {}
+                        description: 'max sending bandwidth percentage'
+                        required: false
+                      - name: egress-guaranteed
+                        type: string
+                        profiles:
+                        - xpath:
+                          - egress-guaranteed
+                        validators: []
+                        spec: {}
+                        description: 'guaranteed sending bandwidth percentage'
+                        required: false
+                      variants: []
+                    description: 'class bandwidth in percentage'
+                    required: false
+                  - name: round-trip-time
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - round-trip-time
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 1000
+                    spec: {}
+                    description: 'estimated average round trip time (in milli-seconds) for network path'
+                    required: false
+                  variants: []
+            description: 'QoS setting for traffic classes'
+            required: false
+          variants: []
+        description: 'classes bandwidths in percentage'
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+    description: 'egress bandwidth type in classes'
+    required: false
+  variants: []
