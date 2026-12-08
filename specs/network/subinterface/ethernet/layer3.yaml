@@ -2558,6 +2558,9 @@ spec:
               variants: []
             description: DDNS derives upstream NAT IP
             required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
             variant_group_id: 0
           - name: static-ip
             type: object
@@ -2580,6 +2583,9 @@ spec:
                 spec: {}
                 description: Upstream NAT address FQDN name configuration
                 required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
                 variant_group_id: 0
               - name: ip-address
                 type: string
@@ -2590,9 +2596,15 @@ spec:
                 spec: {}
                 description: Upstream NAT IP address
                 required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
                 variant_group_id: 0
             description: Upstream NAT IP address
             required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
             variant_group_id: 0
         description: Upstream NAT IP config
         required: false
