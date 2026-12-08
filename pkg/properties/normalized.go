@@ -1674,11 +1674,18 @@ func (spec *Normalization) HasEntryName() bool {
 }
 
 func (spec *Normalization) HasAuditComments() bool {
+	// Audit comments are addressed by rulebase: the shared and device-group
+	// locations must carry a rulebase variable (pre/post). Specs whose rules
+	// live in a fixed rulebase (default security rules) have none.
 	var hasVsysLocation bool
 	for _, location := range spec.Locations {
-		if location.Name.CamelCase == "Vsys" {
+		switch location.Name.CamelCase {
+		case "Vsys":
 			hasVsysLocation = true
-			break
+		case "Shared", "DeviceGroup":
+			if _, found := location.Vars["rulebase"]; !found {
+				return false
+			}
 		}
 	}
 
