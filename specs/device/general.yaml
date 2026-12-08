@@ -1338,4 +1338,416 @@ spec:
       - value: Zulu
     description: ''
     required: false
+  - name: ack-login-banner
+    type: bool
+    profiles:
+    - xpath:
+      - ack-login-banner
+    validators: []
+    spec: {}
+    description: Force admins to acknowledge the login banner
+    required: false
+  - name: authentication-profile
+    type: string
+    profiles:
+    - xpath:
+      - authentication-profile
+    validators: []
+    spec: {}
+    description: Authentication profile for non-local admins
+    required: false
+  - name: device-telemetry
+    type: object
+    profiles:
+    - xpath:
+      - device-telemetry
+    validators: []
+    spec:
+      params:
+      - name: device-health-performance
+        type: bool
+        profiles:
+        - xpath:
+          - device-health-performance
+        validators: []
+        spec: {}
+        description: Device health and performance
+        required: false
+      - name: product-usage
+        type: bool
+        profiles:
+        - xpath:
+          - product-usage
+        validators: []
+        spec: {}
+        description: Product usage
+        required: false
+      - name: region
+        type: string
+        profiles:
+        - xpath:
+          - region
+        validators: []
+        spec: {}
+        description: Region to send telemetry data to
+        required: false
+      - name: threat-prevention
+        type: bool
+        profiles:
+        - xpath:
+          - threat-prevention
+        validators: []
+        spec: {}
+        description: Threat prevention
+        required: false
+      variants: []
+    description: Device telemetry
+    required: false
+  - name: dlsrvr
+    type: object
+    profiles:
+    - xpath:
+      - dlsrvr
+    validators: []
+    spec:
+      params:
+      - name: interface
+        type: string
+        profiles:
+        - xpath:
+          - interface
+        validators: []
+        spec: {}
+        description: Interface
+        required: false
+      variants: []
+    description: Interface used to download updates
+    required: false
+  - name: ip-address
+    type: string
+    profiles:
+    - xpath:
+      - ip-address
+    validators: []
+    spec: {}
+    description: IP address of the management interface
+    required: false
+  - name: netmask
+    type: string
+    profiles:
+    - xpath:
+      - netmask
+    validators: []
+    spec: {}
+    description: Netmask of the management interface
+    required: false
+  - name: default-gateway
+    type: string
+    profiles:
+    - xpath:
+      - default-gateway
+    validators: []
+    spec: {}
+    description: Default gateway of the management interface
+    required: false
+  - name: panorama
+    type: object
+    profiles:
+    - xpath:
+      - panorama
+    validators: []
+    spec:
+      params: []
+      variants:
+      - name: cloud-service
+        type: object
+        profiles:
+        - xpath:
+          - cloud-service
+        validators: []
+        spec:
+          params:
+          - name: compress-config
+            type: bool
+            profiles:
+            - xpath:
+              - compress-config
+            validators: []
+            spec: {}
+            description: Compress config
+            required: false
+          - name: tcp-port
+            type: string
+            profiles:
+            - xpath:
+              - tcp-port
+            validators: []
+            spec: {}
+            description: TCP port
+            required: false
+          variants: []
+        description: Managed by Panorama Cloud Service
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+      - name: local-panorama
+        type: object
+        profiles:
+        - xpath:
+          - local-panorama
+        validators: []
+        spec:
+          params:
+          - name: panorama-server
+            type: string
+            profiles:
+            - xpath:
+              - panorama-server
+            validators: []
+            spec: {}
+            description: Panorama server
+            required: false
+          - name: panorama-server-2
+            type: string
+            profiles:
+            - xpath:
+              - panorama-server-2
+            validators: []
+            spec: {}
+            description: Panorama server 2
+            required: false
+          variants: []
+        description: Local Panorama
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+    description: Centralized management system
+    required: false
+  - name: permitted-ip
+    type: list
+    profiles:
+    - xpath:
+      - permitted-ip
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: description
+            type: string
+            profiles:
+            - xpath:
+              - description
+            validators: []
+            spec: {}
+            description: Description
+            required: false
+          variants: []
+    description: Addresses permitted to reach the management interface
+    required: false
+  - name: server-verification
+    type: bool
+    profiles:
+    - xpath:
+      - server-verification
+    validators: []
+    spec: {}
+    description: Verify update server identity
+    required: false
+  - name: service
+    type: object
+    profiles:
+    - xpath:
+      - service
+    validators: []
+    spec:
+      params:
+      - name: disable-http
+        type: bool
+        profiles:
+        - xpath:
+          - disable-http
+        validators: []
+        spec: {}
+        description: disable-http
+        required: false
+      - name: disable-http-ocsp
+        type: bool
+        profiles:
+        - xpath:
+          - disable-http-ocsp
+        validators: []
+        spec: {}
+        description: disable-http-ocsp
+        required: false
+      - name: disable-https
+        type: bool
+        profiles:
+        - xpath:
+          - disable-https
+        validators: []
+        spec: {}
+        description: disable-https
+        required: false
+      - name: disable-icmp
+        type: bool
+        profiles:
+        - xpath:
+          - disable-icmp
+        validators: []
+        spec: {}
+        description: disable-icmp
+        required: false
+      - name: disable-snmp
+        type: bool
+        profiles:
+        - xpath:
+          - disable-snmp
+        validators: []
+        spec: {}
+        description: disable-snmp
+        required: false
+      - name: disable-ssh
+        type: bool
+        profiles:
+        - xpath:
+          - disable-ssh
+        validators: []
+        spec: {}
+        description: disable-ssh
+        required: false
+      - name: disable-telnet
+        type: bool
+        profiles:
+        - xpath:
+          - disable-telnet
+        validators: []
+        spec: {}
+        description: disable-telnet
+        required: false
+      - name: disable-userid-service
+        type: bool
+        profiles:
+        - xpath:
+          - disable-userid-service
+        validators: []
+        spec: {}
+        description: disable-userid-service
+        required: false
+      - name: disable-userid-syslog-listener-ssl
+        type: bool
+        profiles:
+        - xpath:
+          - disable-userid-syslog-listener-ssl
+        validators: []
+        spec: {}
+        description: disable-userid-syslog-listener-ssl
+        required: false
+      - name: disable-userid-syslog-listener-udp
+        type: bool
+        profiles:
+        - xpath:
+          - disable-userid-syslog-listener-udp
+        validators: []
+        spec: {}
+        description: disable-userid-syslog-listener-udp
+        required: false
+      variants: []
+    description: Management services
+    required: false
+    codegen_overrides:
+      gosdk:
+        name: management-services
+  - name: type
+    type: object
+    profiles:
+    - xpath:
+      - type
+    validators: []
+    spec:
+      params: []
+      variants:
+      - name: dhcp-client
+        type: object
+        profiles:
+        - xpath:
+          - dhcp-client
+        validators: []
+        spec:
+          params:
+          - name: accept-dhcp-domain
+            type: bool
+            profiles:
+            - xpath:
+              - accept-dhcp-domain
+            validators: []
+            spec: {}
+            description: accept-dhcp-domain
+            required: false
+          - name: accept-dhcp-hostname
+            type: bool
+            profiles:
+            - xpath:
+              - accept-dhcp-hostname
+            validators: []
+            spec: {}
+            description: accept-dhcp-hostname
+            required: false
+          - name: send-client-id
+            type: bool
+            profiles:
+            - xpath:
+              - send-client-id
+            validators: []
+            spec: {}
+            description: send-client-id
+            required: false
+          - name: send-hostname
+            type: bool
+            profiles:
+            - xpath:
+              - send-hostname
+            validators: []
+            spec: {}
+            description: send-hostname
+            required: false
+          variants: []
+        description: DHCP client
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+      - name: static
+        type: object
+        profiles:
+        - xpath:
+          - static
+        validators: []
+        spec: {}
+        description: Static IP address and netmask
+        required: false
+        codegen_overrides:
+          terraform:
+            variant_check: ConflictsWith
+        variant_group_id: 0
+    description: Static or DHCP address allocation
+    required: false
+  - name: update-server
+    type: string
+    profiles:
+    - xpath:
+      - update-server
+    validators: []
+    spec: {}
+    description: Palo Alto Networks update server
+    required: false
   variants: []
