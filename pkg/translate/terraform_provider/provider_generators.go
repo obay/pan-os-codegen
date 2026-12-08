@@ -134,6 +134,9 @@ func conditionallyAddModifiers(manager *imports.Manager, spec *properties.Normal
 
 // conditionallyAddDefaults recursively adds default value imports for parameters that have defaults.
 func conditionallyAddDefaults(manager *imports.Manager, spec *properties.Spec) {
+	if !applySpecDefaults {
+		return
+	}
 	for _, elt := range spec.SortedParams() {
 		if elt.Type == "" {
 			conditionallyAddDefaults(manager, elt.Spec)
