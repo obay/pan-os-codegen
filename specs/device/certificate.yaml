@@ -1,10 +1,11 @@
 name: Certificate
 terraform_provider_config:
   description: Manage device certificates
-  skip_resource: true
+  skip_resource: false
   skip_datasource: false
   resource_type: entry
-  resource_variants: []
+  resource_variants:
+  - singular
   suffix: certificate
   plural_suffix: ''
   plural_name: ''
@@ -15,10 +16,6 @@ go_sdk_config:
   package:
   - device
   - certificate
-  supported_methods:
-  - read
-  - list
-  - delete
 panos_xpath:
   path:
   - certificate
@@ -477,6 +474,8 @@ spec:
     spec: {}
     description: ''
     required: false
+    hashing:
+      type: solo
     variant_group_id: 2
   - name: private-key-on-hsm
     type: bool
