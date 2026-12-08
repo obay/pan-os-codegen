@@ -2420,6 +2420,15 @@ spec:
             variant_group_id: 0
         description: Upstream NAT IP config
         required: false
+      - name: ipv6-enable
+        type: bool
+        profiles:
+        - xpath:
+          - ipv6-enable
+        validators: []
+        spec: {}
+        description: Enable IPv6 for SD-WAN
+        required: false
       variants: []
     description: Sdwan related settings
     required: false
