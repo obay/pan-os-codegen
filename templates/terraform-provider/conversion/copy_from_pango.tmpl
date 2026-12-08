@@ -233,8 +233,12 @@ var {{ .TerraformName.LowerCamelCase }}_list types.Set
 		} else {
 			// No plaintext is known (for example after import): keep the value
 			// in the device's own encrypted or hashed form. PAN-OS accepts that
-			// form on write and stores it unchanged.
-			{{ .TerraformName.LowerCamelCase }}_value = types.StringPointerValue(obj.{{ .PangoName.CamelCase }})
+			// form on write and stores it unchanged. A value PAN-OS masks on
+			// read (certificate private keys come back as "dummy") is unknown,
+			// not a value: leave it null so it can never be written back.
+			if !IsDeviceMaskedValue(*obj.{{ .PangoName.CamelCase }}) {
+				{{ .TerraformName.LowerCamelCase }}_value = types.StringPointerValue(obj.{{ .PangoName.CamelCase }})
+			}
 		}
 
 		if !ev.PreferServerState() {
@@ -272,8 +276,12 @@ var {{ .TerraformName.LowerCamelCase }}_list types.Set
 		} else {
 			// No plaintext is known (for example after import): keep the value
 			// in the device's own encrypted or hashed form. PAN-OS accepts that
-			// form on write and stores it unchanged.
-			{{ .TerraformName.LowerCamelCase }}_value = types.StringPointerValue(obj.{{ .PangoName.CamelCase }})
+			// form on write and stores it unchanged. A value PAN-OS masks on
+			// read (certificate private keys come back as "dummy") is unknown,
+			// not a value: leave it null so it can never be written back.
+			if !IsDeviceMaskedValue(*obj.{{ .PangoName.CamelCase }}) {
+				{{ .TerraformName.LowerCamelCase }}_value = types.StringPointerValue(obj.{{ .PangoName.CamelCase }})
+			}
 		}
 
 		if !ev.PreferServerState() {

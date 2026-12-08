@@ -136,6 +136,10 @@
 		{{ .TerraformName.LowerCamelCase }}_value = &stateValue
 	}
     {{- else }}
+	if IsDeviceMaskedValue(o.{{ .TerraformName.CamelCase }}.ValueString()) {
+		diags.AddError("Masked value cannot be written", "The value is the placeholder PAN-OS returns instead of the real secret; supply the real (or encrypted) value.")
+		return diags
+	}
 	err = ev.StorePlaintextValue(valueKey, "{{ .Encryption.HashingType }}", o.{{ .TerraformName.CamelCase }}.ValueString())
 	if err != nil {
 		diags.AddError("Failed to manage encrypted values state", err.Error())

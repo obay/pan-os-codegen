@@ -316,3 +316,9 @@ func IsDeviceEncryptedValue(value string) bool {
 	}
 	return false
 }
+
+// IsDeviceMaskedValue reports whether PAN-OS returned a placeholder instead of
+// the secret (certificate private keys read back as "dummy").
+func IsDeviceMaskedValue(value string) bool {
+	return value == "dummy"
+}
