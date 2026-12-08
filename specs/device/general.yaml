@@ -1750,4 +1750,236 @@ spec:
     spec: {}
     description: Palo Alto Networks update server
     required: false
+  - name: config-bundle-export-schedule
+    type: list
+    profiles:
+    - xpath:
+      - config-bundle-export-schedule
+      - entry
+      type: entry
+    validators: []
+    spec:
+      type: object
+      items:
+        type: object
+        spec:
+          params:
+          - name: description
+            type: string
+            profiles:
+            - xpath:
+              - description
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 255
+            spec: {}
+            description: ''
+            required: false
+          - name: enable
+            type: bool
+            profiles:
+            - xpath:
+              - enable
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: start-time
+            type: string
+            profiles:
+            - xpath:
+              - start-time
+            validators:
+            - type: length
+              spec:
+                min: 5
+                max: 5
+            spec: {}
+            description: 'Time to start the scheduled export hh:mm (e.g. 03:30)'
+            required: false
+          - name: protocol
+            type: object
+            profiles:
+            - xpath:
+              - protocol
+            validators: []
+            spec:
+              params: []
+              variants:
+              - name: ftp
+                type: object
+                profiles:
+                - xpath:
+                  - ftp
+                validators: []
+                spec:
+                  params:
+                  - name: hostname
+                    type: string
+                    profiles:
+                    - xpath:
+                      - hostname
+                    validators:
+                    - type: length
+                      spec:
+                        max: 63
+                    spec: {}
+                    description: 'ftp hostname'
+                    required: false
+                  - name: port
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - port
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 65535
+                    spec: {}
+                    description: 'ftp port'
+                    required: false
+                  - name: path
+                    type: string
+                    profiles:
+                    - xpath:
+                      - path
+                    validators:
+                    - type: length
+                      spec:
+                        max: 255
+                    spec: {}
+                    description: 'ftp server path'
+                    required: false
+                  - name: username
+                    type: string
+                    profiles:
+                    - xpath:
+                      - username
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 255
+                    spec: {}
+                    description: 'ftp username'
+                    required: false
+                  - name: password
+                    type: string
+                    profiles:
+                    - xpath:
+                      - password
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 255
+                    spec: {}
+                    description: 'ftp password'
+                    required: false
+                    hashing:
+                      type: solo
+                  - name: passive-mode
+                    type: bool
+                    profiles:
+                    - xpath:
+                      - passive-mode
+                    validators: []
+                    spec: {}
+                    description: 'Enable FTP Passive Mode'
+                    required: false
+                  variants: []
+                description: 'use ftp protocol for export'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: scp
+                type: object
+                profiles:
+                - xpath:
+                  - scp
+                validators: []
+                spec:
+                  params:
+                  - name: hostname
+                    type: string
+                    profiles:
+                    - xpath:
+                      - hostname
+                    validators:
+                    - type: length
+                      spec:
+                        max: 63
+                    spec: {}
+                    description: 'scp hostname'
+                    required: false
+                  - name: port
+                    type: int64
+                    profiles:
+                    - xpath:
+                      - port
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 65535
+                    spec: {}
+                    description: 'scp port'
+                    required: false
+                  - name: path
+                    type: string
+                    profiles:
+                    - xpath:
+                      - path
+                    validators:
+                    - type: length
+                      spec:
+                        max: 255
+                    spec: {}
+                    description: 'scp server path'
+                    required: false
+                  - name: username
+                    type: string
+                    profiles:
+                    - xpath:
+                      - username
+                    validators:
+                    - type: length
+                      spec:
+                        min: 1
+                        max: 255
+                    spec: {}
+                    description: 'scp username'
+                    required: false
+                  - name: password
+                    type: string
+                    profiles:
+                    - xpath:
+                      - password
+                    validators:
+                    - type: length
+                      spec:
+                        min: 0
+                        max: 255
+                    spec: {}
+                    description: 'scp password'
+                    required: false
+                    hashing:
+                      type: solo
+                  variants: []
+                description: 'use scp protocol for export'
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+            description: ''
+            required: false
+          variants: []
+    description: 'Schedule for exporting configuration bundles'
+    required: false
   variants: []
