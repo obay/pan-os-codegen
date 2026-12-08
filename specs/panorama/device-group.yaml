@@ -77,3 +77,72 @@ spec:
       description: "Authorization code"
       profiles:
         - xpath: ["authorization-code"]
+    - name: user-group-source
+      type: object
+      profiles:
+      - xpath:
+        - user-group-source
+      validators: []
+      spec:
+        params:
+        - name: cloud-identity-engine
+          type: list
+          profiles:
+          - xpath:
+            - cloud-identity-engine
+            type: member
+          validators: []
+          spec:
+            type: string
+            items:
+              type: string
+          description: 'cloud identity engine from which user and user groups will be retrieved'
+          required: false
+        variants:
+        - name: master-device
+          type: object
+          profiles:
+          - xpath:
+            - master-device
+          validators: []
+          spec:
+            params:
+            - name: device
+              type: string
+              profiles:
+              - xpath:
+                - device
+              validators:
+              - type: length
+                spec:
+                  max: 64
+              spec: {}
+              description: ''
+              required: false
+            - name: vsys
+              type: string
+              profiles:
+              - xpath:
+                - vsys
+              validators: []
+              spec: {}
+              description: ''
+              required: false
+            - name: sync-group
+              type: bool
+              profiles:
+              - xpath:
+                - sync-group
+              validators: []
+              spec: {}
+              description: ''
+              required: false
+            variants: []
+          description: 'device from which user and user groups will be retrieved'
+          required: false
+          codegen_overrides:
+            terraform:
+              variant_check: ConflictsWith
+          variant_group_id: 0
+      description: ''
+      required: false

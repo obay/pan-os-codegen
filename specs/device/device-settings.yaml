@@ -1167,6 +1167,132 @@ spec:
           variants: []
         description: 'select fields excluded from session info while forwarding'
         required: false
+      - name: cloud-server
+        type: string
+        profiles:
+        - xpath:
+          - cloud-server
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 63
+        spec: {}
+        description: 'IP address or hostname for the WildFire cloud. Default is wildfire-public-cloud'
+        required: false
+      - name: private-cloud-secure-conn-client
+        type: object
+        profiles:
+        - xpath:
+          - private-cloud-secure-conn-client
+        validators: []
+        spec:
+          params:
+          - name: certificate-type
+            type: object
+            profiles:
+            - xpath:
+              - certificate-type
+            validators: []
+            spec:
+              params: []
+              variants:
+              - name: none
+                type: object
+                profiles:
+                - xpath:
+                  - none
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: local
+                type: object
+                profiles:
+                - xpath:
+                  - local
+                validators: []
+                spec:
+                  params:
+                  - name: certificate
+                    type: string
+                    profiles:
+                    - xpath:
+                      - certificate
+                    validators:
+                    - type: length
+                      spec:
+                        max: 255
+                    spec: {}
+                    description: 'Custom certificate used in connection to private wildfire cloud'
+                    required: false
+                  - name: certificate-profile
+                    type: string
+                    profiles:
+                    - xpath:
+                      - certificate-profile
+                    validators:
+                    - type: length
+                      spec:
+                        max: 255
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+              - name: scep
+                type: object
+                profiles:
+                - xpath:
+                  - scep
+                validators: []
+                spec:
+                  params:
+                  - name: scep-profile
+                    type: string
+                    profiles:
+                    - xpath:
+                      - scep-profile
+                    validators:
+                    - type: length
+                      spec:
+                        max: 255
+                    spec: {}
+                    description: 'SCEP profile name'
+                    required: false
+                  - name: certificate-profile
+                    type: string
+                    profiles:
+                    - xpath:
+                      - certificate-profile
+                    validators:
+                    - type: length
+                      spec:
+                        max: 255
+                    spec: {}
+                    description: ''
+                    required: false
+                  variants: []
+                description: ''
+                required: false
+                codegen_overrides:
+                  terraform:
+                    variant_check: ConflictsWith
+                variant_group_id: 0
+            description: 'Device Client Certificate Type'
+            required: false
+          variants: []
+        description: ''
+        required: false
       variants: []
     description: ''
     required: false
@@ -3318,6 +3444,24 @@ spec:
             spec: {}
             description: 'Use the secure-client certificate settings for User Identification connections. Default setting : ''no'''
             required: false
+          - name: enable-secure-ha-communication
+            type: bool
+            profiles:
+            - xpath:
+              - enable-secure-ha-communication
+            validators: []
+            spec: {}
+            description: 'Use the secure-client certificate settings for HA connections. Default setting : ''no'''
+            required: false
+          - name: enable-secure-inter-lc-communication
+            type: bool
+            profiles:
+            - xpath:
+              - enable-secure-inter-lc-communication
+            validators: []
+            spec: {}
+            description: 'Use the secure-client certificate settings for Inter LC connections. Default setting : ''no'''
+            required: false
           variants: []
         description: ''
         required: false
@@ -3361,6 +3505,163 @@ spec:
             validators: []
             spec: {}
             description: 'Use the secure server settings for User Identification connections. Default setting : ''no'''
+            required: false
+          - name: authorization-list
+            type: list
+            profiles:
+            - xpath:
+              - authorization-list
+              - entry
+              type: entry
+            validators: []
+            spec:
+              type: object
+              items:
+                type: object
+                spec:
+                  params:
+                  - name: identifier
+                    type: object
+                    profiles:
+                    - xpath:
+                      - identifier
+                    validators: []
+                    spec:
+                      params: []
+                      variants:
+                      - name: subject
+                        type: object
+                        profiles:
+                        - xpath:
+                          - subject
+                        validators: []
+                        spec:
+                          params:
+                          - name: common-name
+                            type: string
+                            profiles:
+                            - xpath:
+                              - common-name
+                            validators:
+                            - type: length
+                              spec:
+                                min: 1
+                                max: 63
+                            spec: {}
+                            description: 'Subject Common Name'
+                            required: false
+                          variants: []
+                        description: ''
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                      - name: subject-alt-name
+                        type: object
+                        profiles:
+                        - xpath:
+                          - subject-alt-name
+                        validators: []
+                        spec:
+                          params: []
+                          variants:
+                          - name: ip
+                            type: string
+                            profiles:
+                            - xpath:
+                              - ip
+                            validators: []
+                            spec: {}
+                            description: 'Subject alternate name IP'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                          - name: hostname
+                            type: string
+                            profiles:
+                            - xpath:
+                              - hostname
+                            validators:
+                            - type: length
+                              spec:
+                                min: 1
+                                max: 63
+                            spec: {}
+                            description: 'Subject alternate name DNS'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                          - name: email
+                            type: string
+                            profiles:
+                            - xpath:
+                              - email
+                            validators:
+                            - type: length
+                              spec:
+                                max: 255
+                            spec: {}
+                            description: 'Email address of the contact person'
+                            required: false
+                            codegen_overrides:
+                              terraform:
+                                variant_check: ConflictsWith
+                            variant_group_id: 0
+                        description: ''
+                        required: false
+                        codegen_overrides:
+                          terraform:
+                            variant_check: ConflictsWith
+                        variant_group_id: 0
+                    description: ''
+                    required: false
+                  variants: []
+            description: ''
+            required: false
+          - name: disable-pre-defined-cert
+            type: bool
+            profiles:
+            - xpath:
+              - disable-pre-defined-cert
+            validators: []
+            spec: {}
+            description: 'Disable connections using predefined certificates. Default setting: ''no'''
+            required: false
+          - name: check-client-identity
+            type: bool
+            profiles:
+            - xpath:
+              - check-client-identity
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: check-authorization-list
+            type: bool
+            profiles:
+            - xpath:
+              - check-authorization-list
+            validators: []
+            spec: {}
+            description: ''
+            required: false
+          - name: disconnect-wait-time
+            type: int64
+            profiles:
+            - xpath:
+              - disconnect-wait-time
+            validators:
+            - type: length
+              spec:
+                min: 0
+                max: 44640
+            spec: {}
+            description: 'Disconnect previously established connections on configuration change after wait time (in minutes, Min: 0(ASAP), Default: 1 min, Max: 44640 i.e 31 days).'
             required: false
           variants: []
         description: ''
@@ -6783,6 +7084,254 @@ spec:
             required: false
           variants: []
         description: ''
+        required: false
+      - name: large-core
+        type: enum
+        profiles:
+        - xpath:
+          - large-core
+        validators:
+        - type: values
+          spec:
+            values:
+            - 'yes'
+            - 'no'
+        spec:
+          values:
+          - value: 'yes'
+          - value: 'no'
+        description: 'enable core files to logdb'
+        required: false
+      - name: storage-partition
+        type: object
+        profiles:
+        - xpath:
+          - storage-partition
+        validators: []
+        spec:
+          params: []
+          variants:
+          - name: internal
+            type: object
+            profiles:
+            - xpath:
+              - internal
+            validators: []
+            spec: {}
+            description: 'use internal hard disk'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+          - name: nfsv3
+            type: object
+            profiles:
+            - xpath:
+              - nfsv3
+            validators: []
+            spec:
+              params:
+              - name: server
+                type: string
+                profiles:
+                - xpath:
+                  - server
+                validators: []
+                spec: {}
+                description: 'server IP or FQDN'
+                required: false
+              - name: log-directory
+                type: string
+                profiles:
+                - xpath:
+                  - log-directory
+                validators:
+                - type: length
+                  spec:
+                    max: 255
+                spec: {}
+                description: 'directory to mount'
+                required: false
+              - name: protocol
+                type: enum
+                profiles:
+                - xpath:
+                  - protocol
+                validators:
+                - type: values
+                  spec:
+                    values:
+                    - 'udp'
+                    - 'tcp'
+                spec:
+                  values:
+                  - value: 'udp'
+                  - value: 'tcp'
+                description: ''
+                required: false
+              - name: port
+                type: int64
+                profiles:
+                - xpath:
+                  - port
+                validators:
+                - type: length
+                  spec:
+                    min: 0
+                    max: 65535
+                spec: {}
+                description: ''
+                required: false
+              - name: read-size
+                type: int64
+                profiles:
+                - xpath:
+                  - read-size
+                validators:
+                - type: length
+                  spec:
+                    min: 256
+                    max: 32768
+                spec: {}
+                description: ''
+                required: false
+              - name: write-size
+                type: int64
+                profiles:
+                - xpath:
+                  - write-size
+                validators:
+                - type: length
+                  spec:
+                    min: 256
+                    max: 32768
+                spec: {}
+                description: ''
+                required: false
+              - name: copy-on-setup
+                type: bool
+                profiles:
+                - xpath:
+                  - copy-on-setup
+                validators: []
+                spec: {}
+                description: ''
+                required: false
+              variants: []
+            description: 'use NFS v3'
+            required: false
+            codegen_overrides:
+              terraform:
+                variant_check: ConflictsWith
+            variant_group_id: 0
+        description: 'storage parameters for logging'
+        required: false
+      - name: run-predefined-reports-on-panorama-data
+        type: bool
+        profiles:
+        - xpath:
+          - run-predefined-reports-on-panorama-data
+        validators: []
+        spec: {}
+        description: 'Run predefined reports on Panorama Data'
+        required: false
+      - name: ancestor-objects-take-precedence
+        type: bool
+        profiles:
+        - xpath:
+          - ancestor-objects-take-precedence
+        validators: []
+        spec: {}
+        description: 'Objects defined in ancestors will take higher precedence'
+        required: false
+      - name: enable-reporting-on-groups
+        type: bool
+        profiles:
+        - xpath:
+          - enable-reporting-on-groups
+        validators: []
+        spec: {}
+        description: 'Enable reporting and filtering on groups'
+        required: false
+      - name: shared-optimization
+        type: enum
+        profiles:
+        - xpath:
+          - shared-optimization
+        validators:
+        - type: values
+          spec:
+            values:
+            - 'none'
+            - 'partial'
+            - 'full'
+        spec:
+          values:
+          - value: 'none'
+          - value: 'partial'
+          - value: 'full'
+        description: 'Choose the type of shared-to-shared optimization'
+        required: false
+      - name: share-unused-objects-with-devices
+        type: bool
+        profiles:
+        - xpath:
+          - share-unused-objects-with-devices
+        validators: []
+        spec: {}
+        description: 'During device-group commit send address and service objects unused in rules to the devices'
+        required: false
+      - name: max-backup-versions
+        type: int64
+        profiles:
+        - xpath:
+          - max-backup-versions
+        validators:
+        - type: length
+          spec:
+            min: 1
+            max: 1048576
+        spec: {}
+        description: 'maximum number of versions of config to back up per device'
+        required: false
+      - name: only-active-primary-logs-to-local-disk
+        type: bool
+        profiles:
+        - xpath:
+          - only-active-primary-logs-to-local-disk
+        validators: []
+        spec: {}
+        description: 'Only active primary Panorama will receive logs from device and store in local disk'
+        required: false
+      - name: get-only-new-logs-on-convert-to-primary
+        type: bool
+        profiles:
+        - xpath:
+          - get-only-new-logs-on-convert-to-primary
+        validators: []
+        spec: {}
+        description: 'When Panorama becomes the primary, get only new logs from device'
+        required: false
+      - name: log-forwarding-from-device
+        type: object
+        profiles:
+        - xpath:
+          - log-forwarding-from-device
+        validators: []
+        spec:
+          params:
+          - name: buffered
+            type: bool
+            profiles:
+            - xpath:
+              - buffered
+            validators: []
+            spec: {}
+            description: 'Turn log buffering on or off'
+            required: false
+          variants: []
+        description: 'log forwarding options from device'
         required: false
       variants: []
     description: ''
